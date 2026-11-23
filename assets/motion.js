@@ -106,7 +106,7 @@ initHomeVideos();
 /* ── PAGE TRANSITION VEIL ─────────────────────────── */
 var veil=document.createElement('div');
 veil.className='ptv';
-veil.innerHTML='<span class="ptv-mark brand-word" aria-label="Bluèlle"><span>Blu</span><em>è</em><span>lle</span></span>';
+veil.innerHTML='<span class="ptv-mark brand-word" aria-label="Bluèlle">BLUÈLLE</span>';
 document.body.appendChild(veil);
 var cameFromInternal=false;
 try{cameFromInternal=sessionStorage.getItem('bl_nav')==='1';sessionStorage.removeItem('bl_nav');}catch(e){}

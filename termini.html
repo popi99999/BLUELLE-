@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, follow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Open+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Open+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -17,7 +17,7 @@
   --salt:#faf7f1;--shell:#f0eadf;--sand:#e7dfd0;--marine:#16302c;
   --ink:#283733;--slate:#414d48;--stone:#8b8475;--mist:#b9b1a1;
   --brass:#0aa6a0;--brass-soft:#7fd9d1;--line:rgba(22,48,44,.12);--line-soft:rgba(22,48,44,.07);
-  --f-disp:'Lora',Georgia,serif;--f-body:'Lora',Georgia,serif;--f-ui:'Open Sans',Arial,sans-serif;--f-script:'Pinyon Script',cursive;
+  --f-disp:'Lora',Georgia,serif;--f-body:'Lora',Georgia,serif;--f-ui:'Open Sans',Arial,sans-serif;
 }
 html[lang="ar"]{--f-disp:'Geeza Pro','Noto Naskh Arabic',Tahoma,serif;--f-body:var(--f-disp);--f-ui:'SF Arabic','Geeza Pro',Tahoma,sans-serif}
 html[lang="zh"],html[lang="ja"],html[lang="ko"]{--f-disp:'PingFang SC','Hiragino Sans','Yu Gothic','Apple SD Gothic Neo',sans-serif;--f-body:var(--f-disp);--f-ui:var(--f-disp)}
@@ -29,11 +29,9 @@ button,input,select,textarea{font-family:var(--f-ui)}
 :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 
 nav{background:rgba(240,234,223,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:1.2rem clamp(1.6rem,5vw,4.5rem);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line-soft);position:sticky;top:0;z-index:100}
-.brand-word{display:inline-flex;align-items:baseline;gap:0;font-family:var(--f-script);font-weight:400;line-height:1;letter-spacing:normal;color:var(--ink);text-decoration:none;white-space:nowrap}
-.brand-word span,.brand-word em{font:inherit;line-height:inherit}
-.brand-word em{font-style:normal;color:var(--brass);-webkit-text-fill-color:var(--brass)}
+.brand-word{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:'Open Sans',Arial,sans-serif;font-weight:500;line-height:1.15;letter-spacing:.16em;color:var(--ink);text-decoration:none;white-space:nowrap}
 .nlogo{position:relative}
-.nlogo.brand-word{font-size:2.2rem}
+.nlogo.brand-word{font-size:clamp(1.15rem,2.4vw,1.8rem)}
 .nback{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--stone);text-decoration:none;transition:color .3s;display:flex;align-items:center;gap:.5rem}
 .nback:hover{color:var(--brass)}
 .nback::before{content:'←';font-size:.75rem;transition:transform .3s}
@@ -70,7 +68,7 @@ strong{color:var(--ink);font-weight:400}
 footer{background:var(--shell);padding:clamp(2rem,4vw,2.6rem) clamp(1.6rem,5vw,4.5rem);text-align:center;border-top:1px solid var(--line-soft)}
 .ft-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:2rem;text-align:left;max-width:1180px;margin:0 auto 2rem}
 .flogo{position:relative;margin-bottom:.6rem}
-.flogo.brand-word{font-size:2.4rem;color:var(--ink)}
+.flogo.brand-word{font-size:1.7rem;color:var(--ink)}
 .ft-tag,.ft-col a,.ft-col h4,.ft-pay-label,.ft-bottom{font-family:var(--f-ui)}
 .ft-col{display:flex;flex-direction:column;gap:.55rem}.ft-col h4{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}.ft-col a{font-size:.67rem;color:var(--stone);text-decoration:none}
 .ft-pay{border-top:1px solid var(--line-soft);padding-top:1.4rem}.ft-pay-label{display:block;font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:var(--stone);margin-bottom:.8rem}.ft-pay-icons{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.7rem 1rem}.ft-pay-icons img{display:block;width:auto;max-width:52px;height:22px;object-fit:contain}
@@ -86,7 +84,7 @@ footer{background:var(--shell);padding:clamp(2rem,4vw,2.6rem) clamp(1.6rem,5vw,4
 <body>
 
 <nav role="navigation" aria-label="Navigazione" data-i-aria="nav_main">
-  <a href="index.html" class="nlogo brand-word" aria-label="Bluèlle"><span>Blu</span><em>è</em><span>lle</span></a>
+  <a href="index.html" class="nlogo brand-word" aria-label="Bluèlle">BLUÈLLE</a>
   <div class="nav-tools">
     <select class="legal-lang" id="legalLang" aria-label="Scegli lingua" data-i-aria="picker_language_aria">
       <option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option><option value="de">DE</option><option value="pt">PT</option><option value="nl">NL</option><option value="pl">PL</option><option value="ro">RO</option><option value="sv">SV</option><option value="no">NO</option><option value="da">DA</option><option value="el">EL</option><option value="tr">TR</option><option value="ar">AR</option><option value="zh">ZH</option><option value="ja">JA</option><option value="ko">KO</option><option value="ru">RU</option>
@@ -194,7 +192,7 @@ footer{background:var(--shell);padding:clamp(2rem,4vw,2.6rem) clamp(1.6rem,5vw,4
 <footer role="contentinfo">
   <div class="ft-grid">
     <div class="ft-brand">
-      <div class="flogo brand-word" aria-label="Bluèlle"><span>Blu</span><em>è</em><span>lle</span></div>
+      <div class="flogo brand-word" aria-label="Bluèlle">BLUÈLLE</div>
       <p class="ft-tag" data-i="footer_tag">Luxury second hand, selezionato,<br>autenticato e curato a mano.</p>
     </div>
     <div class="ft-col" aria-label="Shop" data-i-aria="footer_shop">
