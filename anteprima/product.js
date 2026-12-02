@@ -1,6 +1,7 @@
-/* Bluèlle — scheda prodotto · Polo GG Jacquard (Gucci).
+/* Bluèlle — scheda prodotto (polo GG Jacquard, shorts in tweed GG, ...).
    Il film è fatto con le foto vere: quattro scatti messi a registro nello stesso spazio
-   (davanti, primo piano, macro dei bottoni, retro) e disegnati su canvas mentre si scorre.
+   (davanti, primo piano, macro, retro) e disegnati su canvas mentre si scorre.
+   Ogni pagina porta i suoi dati nel JSON #filmData: livelli, inquadrature, tempi.
    Fluidità: nessuna lettura del layout durante lo scroll (posizioni misurate una volta),
    il film segue lo scroll senza ritardi aggiunti, ogni foto ha versioni dimezzate
    (si disegna sempre quella della misura giusta), si salta ciò che è coperto,
@@ -22,6 +23,7 @@
   if(!reduced&&finePointer&&typeof w.Lenis==='function'){
     try{
       lenis=new w.Lenis({lerp:.12,smoothWheel:true,wheelMultiplier:.95});
+      w.blLenis=lenis;
       var lraf=function(t){lenis.raf(t);requestAnimationFrame(lraf);};
       requestAnimationFrame(lraf);
     }catch(e){lenis=null;}
@@ -75,11 +77,14 @@
   var caps=$$('.pf-cap',film).map(function(el){return {el:el,a:+el.getAttribute('data-in'),b:+el.getAttribute('data-out'),o:-1,y:999};});
   var cue=$('.pf-cue',film),tFill=$('.pf-thread i',film),tKnot=$('.pf-thread b',film),tWrap=$('.pf-thread',film),chapter=$('.pf-chapter b',film);
 
-  var BOX=[57,373,1853,2033];          /* la polo con il cartellino */
-  var MAC=[882,690,1092,1016];         /* l'abbottonatura: i tre bottoni */
-  var T={breath:.06,inB:.33,hold:.45,outB:.57,swA:.6,swB:.84};
+  /* il capo intero, il punto dove arriva lo zoom, i tempi del film (dalla pagina; i valori
+     di riserva sono quelli della polo) */
+  var BOX=FD.box||[57,373,1853,2033];
+  var MAC=FD.mac||[882,690,1092,1016];
+  var T=FD.t||{breath:.06,inB:.33,hold:.45,outB:.57,swA:.6,swB:.84};
   /* sfumature ai bordi dei livelli, in pixel del mondo: sotto questa fascia il livello è pieno */
-  var FEATHER={L1:[60,60,60,60],L2:[38,38,38,84]};
+  var FEATHER=FD.feather||{L1:[60,60,60,60],L2:[38,38,38,84]};
+  var BASE=FD.base||'media/film/';
 
   var variant='',lv={},rects={};
   Object.keys(FD.v.d).forEach(function(k){rects[k]=FD.v.d[k].rect;});
@@ -117,10 +122,10 @@
   }
   function useVariant(v){
     if(v===variant)return;variant=v;
-    if(!lv.L0)load('media/film/xs/L0.webp','L0');
-    load('media/film/'+v+'/L0.webp','L0',function(){
-      ['S0','S3'].forEach(function(k){if(!lv[k])load('media/film/'+k+'.webp',k);});
-      ['L3','L1','L2'].forEach(function(k){load('media/film/'+v+'/'+k+'.webp',k);});
+    if(!lv.L0)load(BASE+'xs/L0.webp','L0');
+    load(BASE+v+'/L0.webp','L0',function(){
+      if(FD.shadows)['S0','S3'].forEach(function(k){if(!lv[k]&&FD.shadows[k])load(BASE+k+'.webp',k);});
+      ['L3','L1','L2'].forEach(function(k){load(BASE+v+'/'+k+'.webp',k);});
     });
   }
 
@@ -471,19 +476,25 @@
     toastEl.textContent=msg;toastEl.classList.add('is-on');
     clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('is-on');},3200);
   }
-  var inBag=false,bagN=$('#bagN');
-  try{inBag=sessionStorage.getItem('bl-bag')==='100';}catch(e){}
-  if(inBag)bagN.classList.add('is-on');
+  /* la borsa dell'anteprima: gli id dei pezzi, condivisi tra le pagine finché la scheda è aperta */
+  var PID=body.getAttribute('data-pid')||'100',PNAME=body.getAttribute('data-pname')||'',PPRICE=body.getAttribute('data-pprice')||'';
+  var bagN=$('#bagN');
+  function bagIds(){try{var v=sessionStorage.getItem('bl-bag')||'';return v?v.split(','):[];}catch(e){return [];}}
+  function bagShow(){var n=bagIds().length;bagN.textContent=n;bagN.classList.toggle('is-on',n>0);}
+  bagShow();
   $$('[data-buy]').forEach(function(b){
     b.addEventListener('click',function(){
-      if(inBag){toast('È un pezzo unico: è già nella tua borsa.');return;}
-      inBag=true;bagN.classList.add('is-on');
-      try{sessionStorage.setItem('bl-bag','100');}catch(e){}
-      toast('Aggiunta alla borsa. Anteprima: il pagamento non è ancora attivo.');
+      var ids=bagIds();
+      if(ids.indexOf(PID)>-1){toast('È un pezzo unico: è già nella tua borsa.');return;}
+      ids.push(PID);
+      try{sessionStorage.setItem('bl-bag',ids.join(','));}catch(e){}
+      bagShow();
+      toast('Nella borsa. Anteprima: il pagamento non è ancora attivo.');
     });
   });
   $('.pp-bag').addEventListener('click',function(){
-    toast(inBag?'Nella borsa: Polo GG Jacquard · 340 €.':'La borsa è vuota.');
+    var ids=bagIds();
+    toast(!ids.length?'La borsa è vuota.':ids.length===1&&ids[0]===PID?'Nella borsa: '+PNAME+' · '+PPRICE+'.':'Nella borsa: '+ids.length+(ids.length===1?' pezzo.':' pezzi.'));
   });
 
   /* ── avvio ── */
