@@ -42,6 +42,20 @@ initLenis();
 function initHomeVideos(){
   var videos=Array.prototype.slice.call(document.querySelectorAll('#home-showcase video'));
   if(!videos.length)return;
+  /* il video compare solo quando si muove davvero: prima resta la foto, poi una dissolvenza
+     (niente salto dalla foto al primo fotogramma, niente riquadro nero) */
+  videos.forEach(function(video){
+    var media=video.parentNode,on=function(){
+      if(media.classList.contains('is-live'))return;
+      media.classList.add('is-live');
+      // appena un video gira, si prepara il successivo, cosi quando ci arrivi e gia pronto
+      var next=videos[videos.indexOf(video)+1];
+      if(next&&next.preload==='none')setTimeout(function(){if(next.preload==='none'){next.preload='auto';next.load();}},1200);
+    };
+    video.addEventListener('playing',on);
+    video.addEventListener('timeupdate',function(){if(video.currentTime>0)on();});
+    if(!video.paused&&video.currentTime>0)on();
+  });
   function safePlay(video){
     video.muted=true;
     video.playsInline=true;
@@ -110,7 +124,9 @@ veil.innerHTML='<span class="ptv-mark brand-word" aria-label="Bluèlle">BLUÈLLE
 document.body.appendChild(veil);
 var cameFromInternal=false;
 try{cameFromInternal=sessionStorage.getItem('bl_nav')==='1';sessionStorage.removeItem('bl_nav');}catch(e){}
-if(cameFromInternal && !document.getElementById('intro') && !reduced){
+/* se la pagina e gia coperta dal sipario disegnato al primo frame (ptv-pre, nell'HTML),
+   non se ne aggiunge un secondo */
+if(cameFromInternal && !document.getElementById('intro') && !reduced && !document.documentElement.classList.contains('ptv-pre')){
   veil.classList.add('out');
   veil.addEventListener('animationend',function(){veil.classList.remove('out');});
 }

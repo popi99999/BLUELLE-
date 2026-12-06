@@ -23,12 +23,14 @@
 <title data-i="page_home_title">Bluèlle - Capi Luxury Selezionati | Second Hand</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://videos.pexels.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&amp;family=Lora:ital,wght@0,400;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,300;0,400;0,500;1,300&amp;family=Pinyon+Script&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.css" integrity="sha384-gvLq/iOMNnPchdosgVym5huSVkKipHCQaqSw2Eg0V52Mzmlf169ZOsXcNc2cNu8x" crossorigin="anonymous">
-<link rel="stylesheet" href="assets/styles.css?v=20261123a">
+<link rel="stylesheet" href="assets/styles.css?v=20261206a">
 <link rel="stylesheet" href="assets/theme-white-tiffany.css?v=20260911b">
 </head>
 <body>
+<script>try{if(sessionStorage.getItem('bl_nav')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('ptv-pre')}catch(e){}</script>
 <!-- INTRO -->
 <div id="intro">
   <div class="itext">
@@ -39,6 +41,56 @@
     <div class="iskip" data-i="home_intro_skip">tocca per entrare</div>
   </div>
 </div>
+<script>
+/* INTRO: parte subito. Il logo compare appena il suo carattere e pronto (al massimo 0,45 s),
+   il velo si alza quando il primo video si muove davvero (al massimo 2,4 s), poi il logo
+   se ne va. Qualunque gesto lo salta. Non aspetta gli script in fondo alla pagina. */
+(function(){
+  var de=document.documentElement,intro=document.getElementById('intro');
+  if(!intro)return;
+  var seen=false;try{seen=sessionStorage.getItem('bl_intro')==='1';}catch(e){}
+  if(seen){intro.style.display='none';return;}
+  window.__blIntro=true;
+  de.classList.add('intro-on');
+  var txt=intro.querySelector('.itext'),shownAt=0,lifted=false,done=false,videoOn=false;
+  function exit(){
+    if(done)return;done=true;
+    try{sessionStorage.setItem('bl_intro','1');}catch(e){}
+    de.style.overflow='';document.body&&(document.body.style.overflow='');
+    de.classList.remove('intro-on');
+    txt&&txt.classList.add('out');
+    intro.style.opacity='0';
+    setTimeout(function(){intro.style.display='none';},600);
+    ['wheel','touchstart','keydown','click'].forEach(function(ev){window.removeEventListener(ev,exit);});
+  }
+  function lift(){
+    if(lifted||done)return;lifted=true;
+    intro.classList.add('veil-off');
+    setTimeout(exit,1150);
+  }
+  function maybeLift(){
+    if(!shownAt||lifted)return;
+    // il logo resta almeno 0,9 s; il video ha 0,4 s per comparire del tutto sotto il velo
+    var wait=Math.max(400,900-(Date.now()-shownAt));
+    setTimeout(lift,wait);
+  }
+  window.__blVideoOn=function(){videoOn=true;maybeLift();};
+  var shown=false;
+  function show(){
+    if(shown)return;shown=true;
+    requestAnimationFrame(function(){
+      txt&&txt.classList.add('visible');shownAt=Date.now();
+      if(videoOn)maybeLift();
+      setTimeout(lift,2400);
+    });
+  }
+  try{if(document.fonts&&document.fonts.load)document.fonts.load('500 1em "Open Sans"').then(show,show);}catch(e){}
+  setTimeout(show,450);
+  de.style.overflow='hidden';
+  setTimeout(function(){if(!done)de.style.overflow='';},700);
+  ['wheel','touchstart','keydown','click'].forEach(function(ev){window.addEventListener(ev,exit,{passive:true,once:true});});
+})();
+</script>
 <!-- TOPBAR -->
 <div id="topbar">
   <button class="picker-btn" id="currBtn" type="button" onclick="togglePicker('curr')" aria-haspopup="listbox" aria-label="Scegli valuta" data-i-aria="picker_currency_aria"><span id="currBtnLabel">€ EUR</span><svg class="pick-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -82,9 +134,20 @@
   <article class="rx-panel rx-cover">
     <div class="rx-panel-media rx-frame-a" aria-hidden="true">
       <img src="img/new-art42-1.jpg" alt="" fetchpriority="high" decoding="async">
-      <video muted loop playsinline preload="metadata" poster="img/new-art42-1.jpg">
+      <video muted loop playsinline autoplay preload="auto" poster="img/new-art42-1.jpg">
+        <source src="https://videos.pexels.com/video-files/856430/856430-hd_1280_720_30fps.mp4" type="video/mp4" media="(max-width: 1024px)">
         <source src="https://videos.pexels.com/video-files/856430/856430-hd_1920_1080_30fps.mp4" type="video/mp4">
       </video>
+      <script>
+      (function(){
+        var v=document.currentScript.previousElementSibling,m=v.parentNode,on=false;
+        function live(){if(on)return;on=true;m.classList.add('is-live');window.__blVideoOn&&window.__blVideoOn();}
+        v.muted=true;v.playsInline=true;
+        v.addEventListener('playing',live);
+        v.addEventListener('timeupdate',function(){if(v.currentTime>0)live();});
+        var p=v.play();if(p&&p.catch)p.catch(function(){});
+      })();
+      </script>
     </div>
     <div class="rx-title">
       <p class="rx-kicker" data-i="home_hero_kicker">Bluèlle Selection</p>
@@ -98,6 +161,7 @@
     <div class="rx-panel-media rx-frame-b" aria-hidden="true">
       <img src="img/new-art63-1.jpg" alt="" loading="lazy" decoding="async">
       <video muted loop playsinline preload="none" poster="img/new-art63-1.jpg">
+        <source src="https://videos.pexels.com/video-files/3129957/3129957-hd_1280_720_25fps.mp4" type="video/mp4" media="(max-width: 1024px)">
         <source src="https://videos.pexels.com/video-files/3129957/3129957-hd_1920_1080_25fps.mp4" type="video/mp4">
       </video>
     </div>
@@ -280,10 +344,10 @@
 <script src="assets/i18n-home-support.js?v=20260831b"></script>
 <script src="assets/i18n-generated.js?v=20260831e"></script>
 <script src="assets/rates.js?v=20260831e"></script>
-<script src="assets/app.js?v=20260831e"></script>
+<script src="assets/app.js?v=20261206a"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" integrity="sha384-wl5TeDVvOWt30Pbf8aSo2ZrzsOjddu3avOBvHe+p+OhJt9gP6w9YXmDkN5DK2/dF" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js" integrity="sha384-ClD7pCgIUz5M81HT8aZmMxCsWmfsycmBiwL5gy1pUbdWHvICIbea22N9sTtAFotA" crossorigin="anonymous"></script>
-<script src="assets/motion.js?v=20261123a"></script>
+<script src="assets/motion.js?v=20261206a"></script>
 </body>
 </html>
