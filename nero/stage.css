@@ -1,0 +1,26 @@
+/* Bluèlle — il pezzo che si racconta mentre scorri (stage.js) */
+.pf.ps{height:470vh;height:470lvh}
+.pf.ps-1{height:380vh;height:380lvh}
+/* fondo nero pieno: le foto finiscono già nel nero, nessun riquadro si vede */
+html.ps-page[data-pal]{--stage:#000;--stage-2:#000;--glow:#000;--stage-rgb:0,0,0}
+.ps-a,.ps-b{position:absolute;z-index:1;opacity:0;transition:opacity .9s ease}
+.pf.is-ready .ps-a{opacity:1}
+.ps-b{overflow:hidden;transform-origin:50% 50%;transition:none;will-change:transform}
+.ps-a img,.ps-b img{position:absolute;top:0;left:0;display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;will-change:transform;backface-visibility:hidden}
+.ps-a img{transform-origin:0 0}
+/* la linea che porta alla seconda vista */
+.ps-rb{position:absolute;z-index:2;width:2px;margin-left:-1px;background:#81d8d0;box-shadow:0 0 18px 2px rgba(129,216,208,.55);opacity:0;pointer-events:none;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.ps-a{transition:none}}
+/* le foto: la griglia sempre piena, con 2, 3, 4 o 6 riquadri */
+.t3-grid[data-n="2"] .t3-ph,.t3-grid[data-n="3"] .t3-ph{aspect-ratio:3/4}
+.t3-grid[data-n="3"] .t3-ph:nth-child(3){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+  .t3-grid[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .t3-grid[data-n="3"] .t3-ph:nth-child(3){grid-column:auto;width:auto}
+  .t3-grid[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .t3-photos:has(.t3-grid[data-n="2"]) .t3-wrap{width:min(100%,600px)}
+}
+/* sul telefono l'acquisto è già nella prima schermata, accanto al prezzo */
+.pf-buy-m{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-left:auto;padding:0 1.15rem;border:1px solid var(--c-ink);background:none;color:var(--c-ink);font-family:var(--f-ui);font-size:.6rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s,border-color .3s}
+.pf-buy-m:active{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+@media(min-width:900px) and (min-aspect-ratio:1/1){.pf-buy-m{display:none}}

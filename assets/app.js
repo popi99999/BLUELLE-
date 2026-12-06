@@ -1528,6 +1528,8 @@ function toggleFaq(i){document.getElementById('fi'+i).classList.toggle('open');}
   const intro=document.getElementById('intro');
   const txt=document.querySelector('.itext');
   if(!intro)return;
+  // l'intro ora parte da sola nell'HTML, al primo disegno della pagina (vedi index.html)
+  if(window.__blIntro)return;
   let seen=false;
   try{seen=sessionStorage.getItem('bl_intro')==='1';}catch(e){}
   if(seen){intro.style.display='none';return;}
