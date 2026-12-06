@@ -1568,3 +1568,21 @@ html[dir="rtl"] .product-accordion summary::after{right:auto;left:1.5rem}
 @media(prefers-reduced-motion:reduce){
   .st-img,.st-thumb,.product-payment-logo img{transition:none}
 }
+
+/* ── PARTENZA IMMEDIATA: intro, video, cambio pagina (2026-12) ─────────────
+   - i video compaiono con una dissolvenza solo quando si muovono davvero;
+   - durante l'intro i testi della prima schermata restano nascosti, cosi il logo
+     non si sovrappone al titolo;
+   - il sipario del cambio pagina e disegnato dal primo frame e si alza da solo. */
+.rx-panel-media video{opacity:0;transition:opacity .9s ease}
+.rx-panel-media.is-live video{opacity:.99}
+.rx-cover .rx-panel-media video{transition-duration:.35s}
+.rx-cover .rx-title>*{transition:opacity .9s ease,transform 1.1s var(--e-out)}
+.rx-cover .rx-title>*:nth-child(2){transition-delay:.08s}
+.rx-cover .rx-title>*:nth-child(3){transition-delay:.16s}
+.rx-cover .rx-title>*:nth-child(4){transition-delay:.24s}
+html.intro-on .rx-cover .rx-title>*{opacity:0;transform:translateY(14px);transition:none}
+html.ptv-pre body::before{content:'';position:fixed;inset:0;z-index:1700;background:var(--cream);transform-origin:top;animation:ptvOut .7s var(--e-io) .1s forwards;pointer-events:none}
+html.ptv-pre body::after{content:'BLUÈLLE';position:fixed;top:50%;left:50%;z-index:1701;transform:translate(-50%,-50%);font-family:'Open Sans',Arial,sans-serif;font-weight:500;font-size:1.65rem;line-height:1.15;letter-spacing:.16em;color:var(--ink);white-space:nowrap;opacity:0;animation:ptvMark .55s ease .02s;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.rx-panel-media video{transition:none}html.ptv-pre body::before,html.ptv-pre body::after{display:none}}
+
