@@ -72,8 +72,10 @@
      rettangolo nel mondo: L0 davanti scontornato, L1 primo piano, L2 macro dei
      bottoni, L3 retro scontornato sulla stessa sagoma; S0 e S3 le ombre morbide. */
   var film=$('#film'),stage=$('.pf-stage',film),canvas=$('.pf-canvas',film);
-  var ctx=canvas.getContext('2d');
   var FD=JSON.parse($('#filmData').textContent);
+  /* "3d": la pagina disegna il capo con turn.js (manichino invisibile); qui restano tempi e testi */
+  var MODE=FD.mode||'film';
+  var ctx=MODE==='film'?canvas.getContext('2d'):null;
   var caps=$$('.pf-cap',film).map(function(el){return {el:el,a:+el.getAttribute('data-in'),b:+el.getAttribute('data-out'),o:-1,y:999};});
   var cue=$('.pf-cue',film),tFill=$('.pf-thread i',film),tKnot=$('.pf-thread b',film),tWrap=$('.pf-thread',film),chapter=$('.pf-chapter b',film);
 
@@ -87,7 +89,7 @@
   var BASE=FD.base||'media/film/';
 
   var variant='',lv={},rects={};
-  Object.keys(FD.v.d).forEach(function(k){rects[k]=FD.v.d[k].rect;});
+  if(FD.v)Object.keys(FD.v.d).forEach(function(k){rects[k]=FD.v.d[k].rect;});
   if(FD.shadows){Object.keys(FD.shadows).forEach(function(k){rects[k]=FD.shadows[k].rect;});}
 
   /* versioni dimezzate di ogni foto, create una volta sola quando il browser è libero */
@@ -203,6 +205,11 @@
     return [(cam.tx+BOX[0]*cam.s)*dpr,(cam.ty+BOX[1]*cam.s)*dpr,(cam.tx+BOX[2]*cam.s)*dpr,(cam.ty+BOX[3]*cam.s)*dpr];
   }
   function draw(p){
+    if(MODE!=='film'){
+      var ready=!!(w.blTurn&&w.blTurn(p,vw,vh,desk,capTop));
+      if(ready&&!film.classList.contains('is-ready'))film.classList.add('is-ready');
+      return ready;
+    }
     var cam=camAt(p);
     ctx.globalAlpha=1;ctx.clearRect(0,0,cw,ch);
     var z=clamp(Math.log(cam.s/K0.s)/Math.log(KM.s/K0.s),0,1.2);
@@ -276,15 +283,16 @@
     desk=vw>=900&&vw>=vh;
     capTop=heroCap?heroCap.offsetTop:0;
     cw=Math.max(1,Math.round(vw*dpr));ch=Math.max(1,Math.round(vh*dpr));
-    if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
-    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
+    if(ctx){
+      if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
+    }
     var sy=w.scrollY||w.pageYOffset||0;
     filmTop=film.getBoundingClientRect().top+sy;filmH=film.offsetHeight;
     filmRange=Math.max(1,filmH-vh);
     luceTop=luce.getBoundingClientRect().top+sy;
     buyBottom=buyBox.getBoundingClientRect().bottom+sy;
-    keyframes();
-    useVariant(vw<900?'m':'d');
+    if(ctx){keyframes();useVariant(vw<900?'m':'d');}
     dirty=true;lastY=-1;
   }
   function captions(p){
@@ -312,7 +320,8 @@
       tFill.style.transform='scaleY('+p.toFixed(4)+')';
       tKnot.style.transform='translateY('+(p*threadH).toFixed(1)+'px)';
     }
-    var n=p<.12?'01':p<.52?'02':p<.86?'03':'04';
+    var CH=FD.chap||[.12,.52,.86];
+    var n=p<CH[0]?'01':p<CH[1]?'02':p<CH[2]?'03':'04';
     if(chapter&&n!==lastChapter){lastChapter=n;chapter.textContent=n;}
   }
 
