@@ -88,8 +88,10 @@
     t.needsUpdate=true;
     return t;
   }
+  var TEX=[];                                           // [texture, nome del file] per l'alta definizione
   function build(h,imF,imB){
     var tF=texture(imF),tB=texture(imB);
+    TEX=[[tF,'front-'],[tB,'back-']];
     var out=function(t){var m=new THREE.MeshLambertMaterial({map:t,alphaTest:.5});m.alphaToCoverage=true;return m;};
     // l'interno del capo: la stessa maglia, in ombra (si vede dall'orlo, dai polsini, dal collo)
     var inn=function(t){var m=new THREE.MeshBasicMaterial({map:t,color:0x463c35,alphaTest:.5,side:THREE.BackSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4});m.alphaToCoverage=true;return m;};
@@ -180,6 +182,7 @@
   }
   function buildBeanie(imA,imN){
     var tA=texture(imA),tN=texture(imN);
+    TEX=[[tA,'atlas-'],[tN,'normal-']];
     tA.wrapS=tN.wrapS=THREE.RepeatWrapping;
     beanieMeshes(BEANIE,tA,tN).forEach(function(m){group.add(m);});
     ready=true;lastA=null;
@@ -215,7 +218,10 @@
     stage.style.setProperty('--gx',(cx/vw*100).toFixed(1)+'%');
     stage.style.setProperty('--gy',(cy/vh*100).toFixed(1)+'%');
   }
+  var lastArgs=null;
   function size(nvw,nvh,ndesk,ncap){
+    lastArgs=[nvw,nvh,ndesk,ncap];
+    if(V.on)return false;
     var k=nvw+'x'+nvh+(ndesk?'d':'m')+ncap;
     if(k===lastSize)return false;
     lastSize=k;vw=nvw;vh=nvh;desk=ndesk;capTop=ncap;
@@ -268,12 +274,242 @@
       return true;
     }
     if(!ready)return false;
-    if(A!==lastA){
-      lastA=A;
-      group.rotation.y=A*Math.PI/180;
-      renderer.render(scene,camera);
-    }
+    if(spin)spin.classList.toggle('on',p<PH.a-.04);
+    if(V.on)return true;
+    // il giro dato col dito resta finché non scorri via, poi torna dolcemente alla storia
+    if(pAtRelease!=null&&!drag&&Math.abs(p-pAtRelease)>.035){pAtRelease=null;easeHome();}
+    renderFilm();
     return true;
   };
+  /* ── giralo tu ────────────────────────────────────────────────────────────────
+     Sul palco: trascini in orizzontale e il capo gira sotto il dito (lo scroll in verticale resta
+     dello scroll), con l'inerzia; quando riprendi a scorrere torna alla sua storia.
+     "Giralo tu" apre il visore a tutto schermo: giri, inclini, ingrandisci (due dita, rotella),
+     doppio tocco per ricentrare; sul telefono le texture passano in alta definizione. */
+  var V={on:false,el:null,stage:null,yaw:0,pitch:0,zoom:1,vy:0,vp:0,raf:0,ptrs:{},pinch:null,lastTap:0,opener:null,home:null,next:null,hd:false};
+  var PMIN=BEANIE?-14:-8,PMAX=BEANIE?62:16,ZMAX=BEANIE?2.8:2.2;
+  var yawU=0,velU=0,drag=null,inertiaId=0,homeId=0,pAtRelease=null,spin=null;
+  function filmAngle(){return angleAt(curP<0?0:curP)+yawU;}
+  function renderFilm(){
+    if(!ready||failed||V.on)return;
+    var A=filmAngle();
+    if(A!==lastA){lastA=A;group.rotation.y=A*Math.PI/180;renderer.render(scene,camera);}
+  }
+  function degPx(W){return 270/Math.max(320,W);}         // tutta la larghezza: tre quarti di giro
+  function inertia(){
+    cancelAnimationFrame(inertiaId);
+    (function step(){
+      if(Math.abs(velU)<.04){velU=0;return;}
+      yawU+=velU;velU*=.93;renderFilm();
+      inertiaId=requestAnimationFrame(step);
+    })();
+  }
+  function easeHome(){
+    cancelAnimationFrame(homeId);cancelAnimationFrame(inertiaId);velU=0;
+    var from=yawU,to=Math.round(yawU/360)*360,t0=performance.now();
+    if(Math.abs(from-to)<.5){yawU=0;return;}
+    (function step(now){
+      var k=clamp((now-t0)/700,0,1);
+      yawU=from+(to-from)*outCubic(k);renderFilm();
+      if(k<1)homeId=requestAnimationFrame(step);else{yawU=0;lastA=null;}
+    })(t0);
+  }
+  if(gl&&cv){
+    cv.addEventListener('pointerdown',function(e){
+      if(!ready||failed||V.on||!e.isPrimary||e.button>0||curP>PH.a)return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
+      cancelAnimationFrame(inertiaId);cancelAnimationFrame(homeId);velU=0;
+    });
+    cv.addEventListener('pointermove',function(e){
+      if(!drag||e.pointerId!==drag.id)return;
+      var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!drag.moved){
+        if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+        if(Math.abs(dy)>Math.abs(dx)){drag=null;return;}  // è uno scroll: lo lascio alla pagina
+        drag.moved=true;cv.classList.add('is-drag');
+        try{cv.setPointerCapture(e.pointerId);}catch(err){}
+      }
+      var now=performance.now(),dd=dx*degPx(vw);
+      yawU+=dd;velU=dd/Math.max(8,now-drag.t)*16;
+      drag.x=e.clientX;drag.y=e.clientY;drag.t=now;
+      renderFilm();
+    });
+    var endDrag=function(e){
+      if(!drag||e.pointerId!==drag.id)return;
+      var moved=drag.moved;drag=null;cv.classList.remove('is-drag');
+      if(moved){pAtRelease=curP;inertia();}
+    };
+    cv.addEventListener('pointerup',endDrag);
+    cv.addEventListener('pointercancel',endDrag);
+    // il bottone sul palco e quello accanto alla lente nella scheda
+    spin=d.createElement('button');spin.type='button';spin.className='t3-spin';
+    spin.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/><ellipse cx="12" cy="12" rx="3.2" ry="8" opacity=".55"/></svg><span>Giralo tu</span>';
+    spin.setAttribute('aria-label','Gira il capo in 3D come vuoi');
+    stage.appendChild(spin);
+    spin.addEventListener('click',function(){openViewer(spin);});
+    var tools=d.querySelector('.bx-tools');
+    if(tools){
+      var b3=d.createElement('button');b3.type='button';b3.className='bx-3d';
+      b3.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg><span>3D</span>';
+      b3.setAttribute('aria-label','Gira il capo in 3D');
+      tools.insertBefore(b3,tools.firstChild);
+      b3.addEventListener('click',function(){openViewer(b3);});
+    }
+  }
+
+  function buildViewer(){
+    var el=d.createElement('div');el.className='t3-v';el.hidden=true;
+    el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Il capo in 3D');
+    var name=(d.body.getAttribute('data-pname')||'');
+    el.innerHTML='<div class="t3-v-stage"></div>'+
+      '<div class="t3-v-top"><span class="t3-v-t"></span><button class="t3-v-x" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Chiudi</button></div>'+
+      '<p class="t3-v-hint">Trascina per girarlo · due dita per ingrandire · doppio tocco per ricentrare</p>'+
+      '<div class="t3-v-bar"><button type="button" data-v="out" aria-label="Rimpicciolisci">−</button><button type="button" data-v="home">Ricentra</button><button type="button" data-v="in" aria-label="Ingrandisci">+</button></div>';
+    el.querySelector('.t3-v-t').textContent=name;
+    d.body.appendChild(el);
+    V.el=el;V.stage=el.querySelector('.t3-v-stage');
+    el.querySelector('.t3-v-x').addEventListener('click',closeViewer);
+    el.querySelector('[data-v="home"]').addEventListener('click',function(){vHome();});
+    el.querySelector('[data-v="in"]').addEventListener('click',function(){vZoomTo(V.zoom*1.35);});
+    el.querySelector('[data-v="out"]').addEventListener('click',function(){vZoomTo(V.zoom/1.35);});
+    // i gesti: un dito gira e inclina, due dita ingrandiscono
+    V.stage.addEventListener('pointerdown',function(e){
+      V.ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      try{V.stage.setPointerCapture(e.pointerId);}catch(err){}
+      cancelAnimationFrame(V.raf);V.vy=V.vp=0;
+      var ids=Object.keys(V.ptrs);
+      if(ids.length===2){var a=V.ptrs[ids[0]],b=V.ptrs[ids[1]];V.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:V.zoom};}
+      if(ids.length===1){
+        var now=performance.now();
+        if(e.pointerType!=='mouse'&&now-V.lastTap<300){vHome();V.lastTap=0;}else V.lastTap=now;
+        V.t=now;
+      }
+      hint(false);
+    });
+    V.stage.addEventListener('pointermove',function(e){
+      var p=V.ptrs[e.pointerId];if(!p)return;
+      var ids=Object.keys(V.ptrs);
+      if(ids.length>=2&&V.pinch){
+        p.x=e.clientX;p.y=e.clientY;
+        var a=V.ptrs[ids[0]],b=V.ptrs[ids[1]];
+        V.zoom=clamp(V.pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,V.pinch.d),1,ZMAX);
+        vRender();return;
+      }
+      var dx=e.clientX-p.x,dy=e.clientY-p.y,now=performance.now(),dt=Math.max(8,now-(V.t||now));
+      p.x=e.clientX;p.y=e.clientY;V.t=now;
+      if(Math.abs(dx)+Math.abs(dy)>2)V.lastTap=0;
+      var k=degPx(V.el.clientWidth)/Math.sqrt(V.zoom);
+      V.yaw+=dx*k;V.pitch=clamp(V.pitch+dy*k*.8,PMIN,PMAX);
+      V.vy=dx*k/dt*16;V.vp=dy*k*.8/dt*16;
+      vRender();
+    });
+    var up=function(e){
+      if(!V.ptrs[e.pointerId])return;
+      delete V.ptrs[e.pointerId];
+      var n=Object.keys(V.ptrs).length;
+      if(n<2)V.pinch=null;
+      if(n===0)vInertia();
+    };
+    V.stage.addEventListener('pointerup',up);V.stage.addEventListener('pointercancel',up);
+    V.stage.addEventListener('dblclick',function(){vHome();});
+    el.addEventListener('wheel',function(e){
+      e.preventDefault();e.stopPropagation();
+      V.zoom=clamp(V.zoom*Math.exp(-e.deltaY*.0016),1,ZMAX);vRender();hint(false);
+    },{passive:false});
+    el.addEventListener('keydown',function(e){
+      var k=e.key;
+      if(k==='Escape'){e.preventDefault();closeViewer();}
+      else if(k==='ArrowLeft'){V.yaw-=15;vRender();}
+      else if(k==='ArrowRight'){V.yaw+=15;vRender();}
+      else if(k==='ArrowUp'){V.pitch=clamp(V.pitch-8,PMIN,PMAX);vRender();}
+      else if(k==='ArrowDown'){V.pitch=clamp(V.pitch+8,PMIN,PMAX);vRender();}
+      else if(k==='+'||k==='='){vZoomTo(V.zoom*1.35);}
+      else if(k==='-'){vZoomTo(V.zoom/1.35);}
+      else if(k==='Tab'){                                 // il fuoco resta nel visore
+        var f=[].slice.call(el.querySelectorAll('button')),i=f.indexOf(d.activeElement);
+        e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+      }
+    });
+    w.addEventListener('resize',function(){if(V.on){vResize();vRender();}});
+  }
+  function hint(show){var h=V.el&&V.el.querySelector('.t3-v-hint');if(h)h.classList.toggle('off',!show);}
+  function vResize(){
+    var W=V.el.clientWidth,H=V.el.clientHeight;
+    renderer.setPixelRatio(Math.min(w.devicePixelRatio||1,2));
+    renderer.setSize(W,H,false);
+    camera.aspect=W/H;camera.clearViewOffset();camera.updateProjectionMatrix();
+    V.W=W;V.H=H;
+  }
+  function vRender(){
+    var W=V.W,H=V.H,t=Math.tan(camera.fov*Math.PI/360);
+    var aw=W*(W<700?.86:.56),ah=H*.62;
+    var D=(Math.max(WU*H/(2*t*aw),HU*H/(2*t*ah))*1.04+.32)/V.zoom,pr=V.pitch*Math.PI/180;
+    camera.position.set(0,D*Math.sin(pr),D*Math.cos(pr));camera.lookAt(0,0,0);
+    group.rotation.y=V.yaw*Math.PI/180;
+    renderer.render(scene,camera);
+  }
+  function vInertia(){
+    cancelAnimationFrame(V.raf);
+    (function step(){
+      if(Math.abs(V.vy)<.04&&Math.abs(V.vp)<.04)return;
+      V.yaw+=V.vy;V.pitch=clamp(V.pitch+V.vp,PMIN,PMAX);V.vy*=.93;V.vp*=.85;vRender();
+      V.raf=requestAnimationFrame(step);
+    })();
+  }
+  function vAnim(toYaw,toPitch,toZoom,ms){
+    cancelAnimationFrame(V.raf);
+    var y0=V.yaw,p0=V.pitch,z0=V.zoom,t0=performance.now();
+    (function step(now){
+      var k=outCubic(clamp((now-t0)/ms,0,1));
+      V.yaw=y0+(toYaw-y0)*k;V.pitch=p0+(toPitch-p0)*k;V.zoom=z0+(toZoom-z0)*k;vRender();
+      if(k<1)V.raf=requestAnimationFrame(step);
+    })(t0);
+  }
+  function vHome(){vAnim(Math.round(V.yaw/360)*360,ELEV*180/Math.PI,1,650);}
+  function vZoomTo(z){vAnim(V.yaw,V.pitch,clamp(z,1,ZMAX),320);hint(false);}
+  function upgrade(){                                    // sul telefono: le texture del computer, più nitide da vicino
+    if(V.hd||variant==='d'||!TEX.length)return;V.hd=true;
+    TEX.forEach(function(t){
+      loadImage(FD.base+t[1]+'d.webp').then(function(im){
+        // una texture nuova al posto della vecchia (la memoria della scheda grafica ha misure fisse)
+        var old=t[0],nt=texture(im);nt.wrapS=old.wrapS;nt.wrapT=old.wrapT;
+        group.traverse(function(o){
+          var m=o.material;if(!m)return;
+          if(m.map===old)m.map=nt;
+          if(m.normalMap===old)m.normalMap=nt;
+        });
+        old.dispose();t[0]=nt;
+        if(V.on)vRender();else{lastA=null;renderFilm();}
+      })['catch'](function(){});
+    });
+  }
+  function openViewer(opener){
+    if(!ready||failed||V.on)return;
+    if(!V.el)buildViewer();
+    cancelAnimationFrame(inertiaId);cancelAnimationFrame(homeId);velU=0;
+    V.on=true;V.opener=opener||null;V.home=cv.parentNode;V.next=cv.nextSibling;
+    var a=((filmAngle()%360)+360)%360;V.yaw=a>180?a-360:a;
+    V.pitch=ELEV*180/Math.PI;V.zoom=1;V.ptrs={};V.pinch=null;
+    V.el.hidden=false;V.stage.appendChild(cv);
+    d.documentElement.classList.add('t3-v-open');
+    vResize();vRender();hint(true);
+    requestAnimationFrame(function(){V.el.classList.add('on');});
+    var x=V.el.querySelector('.t3-v-x');try{x.focus({preventScroll:true});}catch(err){x.focus();}
+    upgrade();
+  }
+  function closeViewer(){
+    if(!V.on)return;
+    cancelAnimationFrame(V.raf);
+    V.el.classList.remove('on');d.documentElement.classList.remove('t3-v-open');
+    V.home.insertBefore(cv,V.next);
+    V.on=false;
+    // il capo torna nel film girato come l'hai lasciato; scorrendo torna alla sua storia
+    yawU=V.yaw-angleAt(curP<0?0:curP);pAtRelease=curP;
+    lastSize='';if(lastArgs)size(lastArgs[0],lastArgs[1],lastArgs[2],lastArgs[3]);
+    lastA=null;renderFilm();
+    setTimeout(function(){if(!V.on)V.el.hidden=true;},360);
+    if(V.opener){try{V.opener.focus({preventScroll:true});}catch(err){}}
+  }
+
   w.addEventListener('resize',function(){lastSize='';});
 })();
