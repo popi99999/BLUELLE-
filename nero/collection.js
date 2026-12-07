@@ -20,12 +20,13 @@
   var DATA=JSON.parse($('#catalog').textContent),BY={};
   var ZOOMS=JSON.parse($('#zooms').textContent);
   // famiglia: chiave, nome, ancora
-  var CATS=[['Maglieria','Maglieria','maglieria'],['Tshirt','T-shirt','t-shirt'],['Felpe','Felpe','felpe'],['Polo','Polo','polo'],['Pantaloni','Pantaloni','pantaloni'],['Giacche','Giacche','giacche']];
+  var CATS=[['Maglieria','Maglieria','maglieria'],['Tshirt','T-shirt','t-shirt'],['Felpe','Felpe','felpe'],['Polo','Polo','polo'],['Pantaloni','Pantaloni','pantaloni'],['Giacche','Giacche','giacche'],['Accessori','Accessori','accessori']];
   var CAT_LABEL={};CATS.forEach(function(c){CAT_LABEL[c[0]]=c[1];});
   var SIZE_ORDER=['XXS','XS','S','M','L','XL','XXL'];
   // stesse regole del sito (catOf in app.js)
   function catOf(p){
     var n=(p.full||p.name||'').toLowerCase();
+    if(/berretto|cappello|beanie|sciarpa|guanti/.test(n))return 'Accessori';
     if(/cardigan|maglion|maglia|felpa|hoodie/.test(n)&&/felpa|hoodie/.test(n))return 'Felpe';
     if(/cardigan|maglion|maglia/.test(n))return 'Maglieria';
     if(/felpa|hoodie/.test(n))return 'Felpe';
@@ -48,7 +49,9 @@
   function order(L){
     var av=L.filter(function(p){return !p.sold;}),so=L.filter(function(p){return p.sold;});
     if(st.sort!=='feat'){
-      var by=st.sort==='asc'?function(a,b){return a.price-b.price;}:function(a,b){return b.price-a.price;};
+      // i prezzi su richiesta vanno in fondo in entrambi gli ordini
+      var pv=function(p,hi){return p.price==null?(hi?-1:1e12):p.price;};
+      var by=st.sort==='asc'?function(a,b){return pv(a,0)-pv(b,0);}:function(a,b){return pv(b,1)-pv(a,1);};
       av.sort(by);so.sort(by);
     }
     return av.concat(so);
@@ -96,12 +99,12 @@
     var href=p.href||('#p'+p.id);
     var b=hovB&&!p.sold&&p.img[1];
     var vt=p.sold?'':p.tag?'<span class="vt">'+esc(p.tag)+'</span>':p.isNew?'<span class="vt">Nuovo arrivo</span>':'';
-    var price=p.sold?'Venduto':esc(fmt(p.price))+(p.orig>p.price?' <s>'+esc(fmt(p.orig))+'</s>':'');
+    var price=p.sold?'Venduto':p.price==null?'Su richiesta':esc(fmt(p.price))+(p.orig>p.price?' <s>'+esc(fmt(p.orig))+'</s>':'');
     return '<li class="cell rv"><a class="card'+(p.sold?' is-sold':'')+'" href="'+esc(href)+'" data-id="'+p.id+'">'+
       '<span class="fig"><img class="a" src="media/c/'+esc(p.img[0])+'" alt="'+esc(p.brand+', '+p.name+(p.sold?' (venduto)':''))+'" width="720" height="960" loading="lazy" decoding="async">'+
       (b?'<img class="b" src="media/c/'+esc(p.img[1])+'" alt="" width="720" height="960" loading="lazy" decoding="async">':'')+vt+'</span>'+
       '<span class="meta"><span class="brand">'+esc(p.brand)+'</span><span class="name"><span>'+esc(p.name)+'</span></span>'+
-      '<span class="sz">Taglia '+esc(p.sz)+' · '+esc(p.cond)+'</span><span class="price">'+price+'</span></span></a></li>';
+      '<span class="sz">'+(p.sz==='Unica'?'Taglia unica':'Taglia '+esc(p.sz))+(p.cond?' · '+esc(p.cond):'')+'</span><span class="price">'+price+'</span></span></a></li>';
   }
   function tileHTML(z,p){
     var href=p.href||('#p'+p.id),big=z.shape==='wide'?1200:1080;
