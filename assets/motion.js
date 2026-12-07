@@ -147,6 +147,9 @@ document.addEventListener('click',function(e){
   veil.classList.add('in');
   setTimeout(function(){location.href=href;},560);
 },true);
+/* tornando indietro (iPhone in particolare) la pagina torna dalla cache così com'era, con il
+   velo ancora chiuso: va riaperto, altrimenti si vede solo il colore del velo */
+window.addEventListener('pageshow',function(e){if(e.persisted){veil.classList.remove('in');veil.classList.remove('out');}});
 
 /* ── SPLIT-TEXT REVEAL ────────────────────────────── */
 function splitEl(el){
