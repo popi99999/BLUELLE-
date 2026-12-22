@@ -380,3 +380,26 @@ footer{display:block;background:var(--surface);border-top:1px solid var(--line);
 .mdesc,.condition-copy,.sp-panel p{font-size:.9rem}
 .product-payments__note{font-style:normal}
 
+
+/* ── scheda essenziale (.is-lite): sopra solo ciò che serve per decidere, il resto nei Dettagli ── */
+.is-lite .bx-main{align-self:start}
+.is-lite .mprices{padding-bottom:0;border-bottom:0}
+.is-lite .mdesc{padding:1.5rem 0 0}
+.bx-facts{display:flex;flex-wrap:wrap;gap:1.1rem clamp(1.8rem,3.4vw,3.2rem);margin:1.9rem 0 2.2rem}
+.bx-facts div{display:flex;flex-direction:column;gap:.45rem}
+.bx-facts dt{font-family:var(--f-ui);font-size:.72rem;color:var(--ink-2)}
+.bx-facts dd{margin:0;font-family:var(--f-disp);font-size:1.05rem;color:var(--ink)}
+.is-lite .product-actions{grid-template-columns:1fr;gap:.35rem}
+.is-lite .mwask{min-height:48px;padding:.5rem 1rem;border:0;color:var(--ink-2);font-size:.82rem;font-weight:400;letter-spacing:0;text-transform:none;transition:color .3s}
+.is-lite .mwask:hover{color:var(--ink)}
+.bx-sure{display:grid;gap:.7rem;margin:1.3rem 0 0;padding:1.5rem 0 0;border-top:1px solid var(--line);list-style:none}
+.bx-sure li{display:flex;align-items:center;gap:.75rem;font-family:var(--f-disp);font-size:.84rem;line-height:1.45;color:var(--ink-2)}
+.bx-sure svg{flex:0 0 18px;width:18px;height:18px;color:var(--ink)}
+.is-lite .product-payments{align-items:flex-start;padding-top:1.5rem}
+.is-lite .product-payments__logos{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.8rem 1.15rem}
+.is-lite .product-payments__logos img{height:.78rem;opacity:.5}
+.sp-panel .mspecs{max-width:52rem;margin:0 0 1.4rem}
+.sp-panel .mspec:first-child{border-top:0}
+.sp-panel .mspec:last-child{border-bottom:0}
+.sp-panel .mspec dt{font-size:.86rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-2)}
+@media(min-width:900px){.sp-panel .mspecs{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(2rem,4vw,4rem)}.sp-panel .mspec:nth-last-child(2):nth-child(odd){border-bottom:0}}
