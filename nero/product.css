@@ -380,26 +380,54 @@ footer{display:block;background:var(--surface);border-top:1px solid var(--line);
 .mdesc,.condition-copy,.sp-panel p{font-size:.9rem}
 .product-payments__note{font-style:normal}
 
+/* ── LA SCHEDA (.sk) ──
+   Una grandezza, un peso, due margini: a sinistra le parole, a destra i prezzi.
+   Il prezzo sta dentro la barra d'acquisto. Niente tabelle, icone, filetti o percentuali;
+   quello che è sottolineato si apre. Su computer la colonna è alta quanto la foto:
+   il nome comincia con lei, la barra finisce con lei. */
+.sk{--edge:var(--pad)}
+.sk .bx-in{gap:2rem;border:0}
+.sk .bx-gal{border:0}
+.sk .bx-main{align-self:start}
+.sk-col,.pp-bar.is-sk{font-size:.9375rem;font-weight:400;line-height:1.6;color:var(--ink)}
+.sk-col{display:flex;flex-direction:column;min-width:0}
+.sk-col p,.sk-col h2,.sk-col h3{margin:0;font:inherit}
+.sk-col h2{letter-spacing:.03em;text-transform:uppercase}
+.sk-dim{color:var(--ink-2)}
+.sk-num{white-space:nowrap;font-variant-numeric:tabular-nums}
 
-/* ── scheda essenziale (.is-lite): sopra solo ciò che serve per decidere, il resto nei Dettagli ── */
-.is-lite .bx-main{align-self:start}
-.is-lite .mprices{padding-bottom:0;border-bottom:0}
-.is-lite .mdesc{padding:1.5rem 0 0}
-.bx-facts{display:flex;flex-wrap:wrap;gap:1.1rem clamp(1.8rem,3.4vw,3.2rem);margin:1.9rem 0 2.2rem}
-.bx-facts div{display:flex;flex-direction:column;gap:.45rem}
-.bx-facts dt{font-family:var(--f-ui);font-size:.72rem;color:var(--ink-2)}
-.bx-facts dd{margin:0;font-family:var(--f-disp);font-size:1.05rem;color:var(--ink)}
-.is-lite .product-actions{grid-template-columns:1fr;gap:.35rem}
-.is-lite .mwask{min-height:48px;padding:.5rem 1rem;border:0;color:var(--ink-2);font-size:.82rem;font-weight:400;letter-spacing:0;text-transform:none;transition:color .3s}
-.is-lite .mwask:hover{color:var(--ink)}
-.bx-sure{display:grid;gap:.7rem;margin:1.3rem 0 0;padding:1.5rem 0 0;border-top:1px solid var(--line);list-style:none}
-.bx-sure li{display:flex;align-items:center;gap:.75rem;font-family:var(--f-disp);font-size:.84rem;line-height:1.45;color:var(--ink-2)}
-.bx-sure svg{flex:0 0 18px;width:18px;height:18px;color:var(--ink)}
-.is-lite .product-payments{align-items:flex-start;padding-top:1.5rem}
-.is-lite .product-payments__logos{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.8rem 1.15rem}
-.is-lite .product-payments__logos img{height:.78rem;opacity:.5}
-.sp-panel .mspecs{max-width:52rem;margin:0 0 1.4rem}
-.sp-panel .mspec:first-child{border-top:0}
-.sp-panel .mspec:last-child{border-bottom:0}
-.sp-panel .mspec dt{font-size:.86rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-2)}
-@media(min-width:900px){.sp-panel .mspecs{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(2rem,4vw,4rem)}.sp-panel .mspec:nth-last-child(2):nth-child(odd){border-bottom:0}}
+/* taglia a sinistra, prezzo in boutique a destra, sopra al prezzo vero */
+.sk-buy{order:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.8rem 1.25rem;margin-top:2rem}
+.sk-buy .sk-bar{grid-column:1/-1;width:auto;margin:0 calc(var(--edge) * -1)}
+.sk-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:54px;padding:0 var(--edge);background:var(--ink);color:var(--on-ink);text-align:left;transition:background-color .3s,color .3s}
+@media(hover:hover){.sk-bar:hover{background:var(--brand);color:var(--on-brand)}}
+.sk-bar:focus-visible{outline:1px solid currentColor;outline-offset:-6px}
+.sk-bar[disabled]{background:var(--line);color:var(--ink-2);cursor:default}
+
+.sk-txt{order:2;margin-top:2rem}
+.sk-txt>p{max-width:34rem;text-wrap:pretty}
+.sk-txt>p+p{margin-top:.8rem}
+.sk-list{margin-top:1.3rem}
+.sk .sp-item{border:0}
+.sk .sp-item button,.sk-ask{display:block;width:fit-content;min-height:44px;padding:.65rem 0;font:inherit;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-3);text-decoration-thickness:1px;text-underline-offset:.32em;transition:text-decoration-color .3s}
+.sk .sp-item button:hover,.sk-ask:hover,.sk .sp-item.is-open button{text-decoration-color:var(--ink)}
+.sk .sp-panel>div{visibility:hidden;transition:visibility .55s}
+.sk .sp-item.is-open .sp-panel>div{visibility:visible}
+.sk .sp-panel p{max-width:34rem;padding:.1rem 0 .7rem;font-size:inherit;line-height:1.6;color:var(--ink-2);text-wrap:pretty}
+.sk .sp-panel b{font-weight:400;color:var(--ink)}
+
+/* telefono: la stessa barra, attaccata al fondo dello schermo */
+.pp-bar.is-sk{--edge:var(--pad);left:0;right:0;bottom:0;padding:0 0 env(safe-area-inset-bottom);border:0;background:var(--ink);box-shadow:none}
+body[data-sold] .pp-bar.is-sk{display:none}
+
+@media(min-width:900px){
+  .sk{--edge:1.25rem;--foto:max(560px,min(80svh,800px));--aria:clamp(1rem,2vw,2rem)}
+  .sk .bx-in{gap:0}
+  .sk-col{align-self:start;min-height:calc(var(--foto) + var(--aria) * 2);padding:var(--aria) 0 var(--aria) clamp(2.6rem,5vw,6rem);font-size:.875rem}
+  .sk-col>*{width:100%;max-width:30rem}
+  .sk-id{margin-top:-.42em}
+  .sk-txt{order:1}
+  .sk-buy{order:2;margin-top:auto;padding-top:1.6rem}
+  .sk .sp-item button,.sk-ask{min-height:0;padding:.22rem 0}
+}
+@media(prefers-reduced-motion:reduce){.sk .sp-panel,.sk .sp-panel>div,.sk-bar{transition:none}}
