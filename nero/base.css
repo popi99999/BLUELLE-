@@ -1,0 +1,91 @@
+/* Bluèlle — quello che è uguale su ogni pagina.
+   Nero, bianco, un solo carattere (Open Sans), un solo margine, un solo pulsante (la barra bianca).
+   Il Tiffany compare due volte e basta: la linea che passa quando cambia ciò che guardi
+   (davanti e retro, un pezzo e il successivo, una pagina e l'altra) e la fascia che chiude la pagina.
+   Il capo sul nero ha una misura sola, uguale in home e nella sua pagina: toccandolo resta fermo
+   al suo posto mentre la pagina cambia intorno. */
+:root{
+  --nero:#000;--bianco:#fff;--grigio:rgba(255,255,255,.66);--tenue:rgba(255,255,255,.42);--riga:rgba(255,255,255,.14);
+  --tiffany:#81d8d0;--su-tiffany:#0b0b0b;
+  --f:'Open Sans',Arial,sans-serif;
+  --m:clamp(1.25rem,3.6vw,3.5rem);          /* il margine, uno solo */
+  --nav:64px;
+  --e:cubic-bezier(.16,1,.3,1);
+}
+html[lang="ar"]{--f:'Open Sans','SF Arabic','Geeza Pro',Tahoma,sans-serif}
+html[lang="zh"],html[lang="ja"],html[lang="ko"]{--f:'Open Sans','PingFang SC','Hiragino Sans','Yu Gothic','Apple SD Gothic Neo',sans-serif}
+html[lang="ar"] [data-i],html[lang="ar"] [data-i-placeholder],html[lang="ar"] [data-i-aria]{letter-spacing:0!important;text-transform:none!important}
+html[lang="ar"] :is(.tt-logo,.mn-logo,.pie-logo,.iname){direction:ltr;unicode-bidi:isolate}
+html{background:var(--nero);color-scheme:dark}
+
+/* ── il capo ── il fotogramma è 3:4; --bx e --by dicono dove sta il centro del capo, --bw e --bh quanto è largo
+   e alto (numeri letti dalla foto): così ogni capo riempie lo stesso spazio, tutto intero, e resta tra il nome e il prezzo senza toccarli */
+.capo{--capo-h:min(calc((100svh - var(--nav) - 2.6rem) / var(--bh,.83)),calc(43vw / .75 / var(--bw,.87)));--capo-y:calc(var(--nav) + (100svh - var(--nav) - 2.6rem) / 2 + .3rem)}
+@media(max-width:899px),(max-aspect-ratio:1/1){
+  .capo{--capo-h:min(calc(94vw / .75 / var(--bw,.87)),calc((100svh - var(--nav) - 14rem) / var(--bh,.83)));--capo-y:calc(var(--nav) + (100svh - var(--nav) - 14rem) / 2 + .3rem)}
+}
+.capo{position:absolute;left:50%;top:var(--capo-y);height:var(--capo-h);aspect-ratio:3/4;margin-top:calc(var(--capo-h) * -1 * var(--by,.505));margin-left:calc(var(--capo-h) * -.75 * var(--bx,.5));transform-origin:0 0}
+.capo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+
+/* ── testata ── */
+.tt{position:fixed;inset:0 0 auto;z-index:60;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:calc(var(--nav) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--m) 0;color:var(--bianco);font-family:var(--f);font-size:.9375rem;line-height:1.4;transition:transform .55s var(--e),background-color .4s ease}
+.tt::before{content:'';position:absolute;inset:0 0 -40%;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,0));pointer-events:none;transition:opacity .4s ease}
+.tt.is-su,.tt.hide{transform:translateY(-105%)}
+.tt.is-piena{background:var(--nero)}
+.tt.is-piena::before{opacity:0}
+.tt a,.tt button{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tt-m{justify-self:start}
+.tt-c{justify-self:end}
+.tt .tt-logo{justify-self:center;font-size:clamp(1.3rem,2.1vw,1.8rem);font-weight:500;line-height:1.15;letter-spacing:.16em;margin-right:-.16em;white-space:nowrap}
+.tt-m span,.tt-c span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:.12em;transition:background-size .5s var(--e)}
+@media(hover:hover){.tt-m:hover span,.tt-c:hover span{background-size:100% 1px}}
+.tt-c[aria-current] span{background-size:100% 1px}
+.tt :focus-visible{outline:1px solid currentColor;outline-offset:4px}
+
+/* ── il pulsante, uno solo ── */
+.barra{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:54px;margin:0;padding:0 1.25rem;border:0;border-radius:0;background:var(--bianco);color:var(--nero);font:400 .9375rem/1.4 var(--f);letter-spacing:0;text-align:left;text-decoration:none;text-transform:none;cursor:pointer;transition:background-color .3s,color .3s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.barra:hover{background:var(--tiffany);color:var(--su-tiffany)}}
+.barra:focus-visible{outline:1px solid currentColor;outline-offset:-6px}
+.barra[disabled]{background:var(--riga);color:var(--grigio);cursor:default}
+.barra .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.filo-link{color:inherit;text-decoration:underline;text-decoration-color:var(--tenue);text-decoration-thickness:1px;text-underline-offset:.32em;transition:text-decoration-color .3s}
+.filo-link:hover{text-decoration-color:currentColor}
+
+/* ── la fascia che chiude la pagina ── */
+.fascia{padding:clamp(4.5rem,13vh,8rem) var(--m);background:var(--tiffany);color:var(--su-tiffany);font:400 .9375rem/1.65 var(--f);text-align:center}
+.fascia h2{margin:0;font:300 clamp(1.6rem,2.78vw,2.5rem)/1.2 var(--f);letter-spacing:.003em;text-transform:uppercase;text-wrap:balance;color:inherit}
+.fascia p{max-width:36rem;margin:1.1rem auto 0;color:inherit;text-wrap:balance}
+.fascia .barra{width:min(100%,22rem);margin:2rem auto 0;background:var(--nero);color:var(--bianco)}
+@media(hover:hover){.fascia .barra:hover{background:var(--bianco);color:var(--nero)}}
+
+/* ── piede ── */
+.pie{display:block;margin:0;padding:clamp(3rem,6vw,4.5rem) var(--m) calc(1.8rem + env(safe-area-inset-bottom));border:0;background:var(--nero);color:var(--grigio);font:400 .875rem/1.7 var(--f);text-align:start}
+.pie-in{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem 1.5rem}
+.pie-in>div:first-child{grid-column:1/-1}
+.pie p{margin:0}
+.pie .pie-logo{display:inline-block;margin-bottom:.8rem;color:var(--bianco);font-size:1.5rem;font-weight:500;line-height:1.15;letter-spacing:.16em;text-decoration:none}
+.pie h3{margin:0 0 .5rem;color:var(--bianco);font:inherit;letter-spacing:0;text-transform:none}
+.pie a{display:block;width:fit-content;padding:.16rem 0;color:inherit;text-decoration:none;transition:color .3s}
+.pie a:hover{color:var(--bianco)}
+.pie-pag{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.5rem;margin-top:clamp(2.4rem,5vw,3.6rem)}
+.pie-pag img{display:block;width:auto;height:.95rem;filter:brightness(0) invert(1);opacity:.66}
+.pie-fin{margin-top:1.4rem!important;color:var(--tenue);font-size:.8125rem}
+.pie-fin a{display:inline;padding:0;color:inherit}
+@media(min-width:560px){.pie-in{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.pie-in{grid-template-columns:2fr 1fr 1fr 1fr}.pie-in>div:first-child{grid-column:auto}}
+.l-mc{height:1.08rem!important}.l-amex{height:1.05rem!important}.l-apple{height:1.15rem!important}.l-visa{height:.66rem!important}.l-g{height:.9rem!important}.l-pp{height:.88rem!important}.l-kl{height:.76rem!important}.l-sc{height:.82rem!important}.l-bp{height:.92rem!important}
+
+/* ── da una pagina all'altra: la linea passa e lascia la pagina nuova; il capo toccato resta ── */
+@view-transition{navigation:auto}
+.filo{position:fixed;top:0;left:0;z-index:1800;width:3px;height:100vh;height:100lvh;background:var(--tiffany);pointer-events:none;visibility:hidden}
+html.cambio .filo{visibility:visible;view-transition-name:filo}
+::view-transition-group(*){animation-duration:.8s;animation-timing-function:cubic-bezier(.65,0,.18,1)}
+::view-transition-old(root){animation:none;z-index:0}
+::view-transition-new(root){animation:filo-pagina .8s cubic-bezier(.65,0,.18,1) both;z-index:1;mix-blend-mode:normal}
+::view-transition-old(root){mix-blend-mode:normal}
+::view-transition-group(capo){z-index:2;mix-blend-mode:lighten}      /* il nero della foto non copre il nome */
+::view-transition-group(filo){z-index:3;animation:filo-passa .8s cubic-bezier(.65,0,.18,1) both}
+::view-transition-old(filo),::view-transition-new(filo){animation:none;height:100%}
+@keyframes filo-pagina{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes filo-passa{from{transform:translateX(-3px)}to{transform:translateX(100vw)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.01s!important}}

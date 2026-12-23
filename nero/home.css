@@ -1,0 +1,172 @@
+/* Bluèlle — LA HOME: un percorso solo.
+   Il video si apre; il secondo si ferma e la linea Tiffany lo attraversa scoprendo i capi veri, uno
+   dopo l'altro, nello stesso punto e alla stessa misura della loro pagina; poi il terzo video, i
+   controlli, come si paga, e la fascia che chiude. Nome a sinistra, barra a destra: sempre lì. */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{margin:0;background:var(--nero);color:var(--grigio);font:400 .9375rem/1.6 var(--f);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+img,video,svg{display:block;max-width:100%}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+::selection{background:var(--tiffany);color:var(--su-tiffany)}
+.casa:not(.home-dark-nav) .tt.s{background:var(--nero)}
+.casa:not(.home-dark-nav) .tt.s::before{opacity:0}
+
+/* ── apertura: il logo sul nero, poi il velo si alza sul video già in movimento ── */
+#intro{position:fixed;inset:0;z-index:1000;overflow:hidden;background:var(--nero);cursor:pointer;transition:opacity .6s ease}
+#intro.veil-off{background:transparent;transition:background 1.1s ease}
+.itext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:var(--bianco)}
+.iname{font-size:clamp(2rem,6.3vw,5rem);font-weight:500;line-height:1.15;letter-spacing:.16em;margin-right:-.16em;white-space:nowrap;opacity:0;transform:translateY(14px) scale(.97);transition:opacity .55s ease,transform .7s var(--e)}
+.itext.visible .iname{opacity:1;transform:none}
+.iline{width:0;height:1px;margin:1.9rem auto 0;background:var(--tiffany);opacity:0}
+.itext.visible .iline{animation:ilineIn .7s var(--e) .35s forwards}
+@keyframes ilineIn{to{width:min(38vw,220px);opacity:.9}}
+.isub{margin-top:1.9rem;opacity:0;transition:opacity .6s ease}
+.itext.visible .isub{opacity:1;transition-delay:.4s}
+.iring{position:absolute;top:50%;left:50%;width:min(66vw,460px);height:min(66vw,460px);border:1px solid var(--riga);border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.86)}
+.itext.visible .iring{animation:iringIn 1.4s var(--e) .15s forwards}
+@keyframes iringIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.86)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#intro.veil-off .iname{text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.iskip{display:none}
+.itext.out .iname{opacity:0;transform:translateY(-16px);transition:opacity .7s ease,transform .7s cubic-bezier(.83,0,.17,1)}
+.itext.out .iline,.itext.out .isub,.itext.out .iring{opacity:0;transition:opacity .45s ease}
+
+/* ── i tre video ── */
+#home-showcase{position:relative;z-index:1;background:var(--nero)}
+.rx-panel{position:relative;height:110vh;height:110svh;overflow:hidden;isolation:isolate;background:var(--nero)}
+.rx-panel-media{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--nero);will-change:transform;transform:translate3d(0,0,0)}
+.rx-panel-media::before{content:'';position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.2);pointer-events:none}
+.rx-cover .rx-panel-media::before{background:rgba(0,0,0,.4)}
+.rx-panel-media::after{content:'';position:absolute;inset:0;z-index:6;background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.2) 60%,rgba(0,0,0,.5));pointer-events:none}
+.rx-panel-media img,.rx-panel-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;filter:saturate(.72) contrast(1.08) brightness(.74)}
+.rx-panel-media video{z-index:1;background:var(--nero);opacity:0;transition:opacity .9s ease}
+.rx-panel-media.is-live video{opacity:.99}
+.rx-cover .rx-panel-media video{transition-duration:.35s}
+.rx-title,.rx-scene{position:absolute;left:var(--m);right:var(--m);bottom:calc(10svh + 3rem);z-index:15;display:grid;grid-template-columns:minmax(0,1fr) clamp(15rem,23.5vw,23rem);column-gap:2rem;align-items:end;color:var(--bianco);will-change:transform,opacity}
+.rx-title>:not(a),.rx-scene>:not(a){grid-column:1}
+.rx-title h1,.rx-scene h2{margin:.35rem 0 .75rem;max-width:44rem;font-size:clamp(1.6rem,2.78vw,2.5rem);font-weight:300;line-height:1.16;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+.rx-title h1 span{display:block}
+.rx-title>p:not(.rx-kicker),.rx-scene>span{display:block;max-width:34rem;color:rgba(255,255,255,.86)}
+.rx-title .barra,.rx-scene .barra{grid-column:2;grid-row:1/span 3;align-self:end}
+.rx-cover .rx-title>*{transition:opacity .9s ease,transform 1.1s var(--e),background-color .3s,color .3s}
+.rx-cover .rx-title>*:nth-child(2){transition-delay:.08s,.08s,0s,0s}
+.rx-cover .rx-title>*:nth-child(3){transition-delay:.16s,.16s,0s,0s}
+.rx-cover .rx-title>*:nth-child(4){transition-delay:.24s,.24s,0s,0s}
+html.intro-on .rx-cover .rx-title>*{opacity:0;transform:translateY(14px);transition:none}
+html:not(.gsap-ready) .rx-title,html:not(.gsap-ready) .rx-scene{opacity:1;transform:none}
+
+/* ── i capi veri: il secondo video resta fermo e la linea lo attraversa ── --n: quanti capi */
+.vz{position:relative}
+html.film .vz{height:calc((var(--n) + 1.35) * 100vh);height:calc((var(--n) + 1.35) * 100lvh)}
+html.film .vz .rx-panel{position:sticky;top:0}
+.vz-st{position:relative;color:var(--bianco)}
+html.film .vz-st{position:sticky;top:0;z-index:2;height:100vh;height:100lvh;margin-top:-110vh;margin-top:-110svh;overflow:hidden;pointer-events:none}
+.vz-p{position:relative;display:block;height:100svh;overflow:hidden;background:var(--nero);color:inherit;text-decoration:none}
+html.film .vz-p{position:absolute;inset:0;height:auto;visibility:hidden;will-change:transform}
+html.film .vz-p.is-on{visibility:visible;pointer-events:auto}
+.vz-in{position:absolute;inset:0;display:block;will-change:transform}
+.vz-rb{position:absolute;top:0;bottom:0;left:0;z-index:9;width:3px;margin-left:-1.5px;background:var(--tiffany);opacity:0;pointer-events:none;will-change:transform}
+html:not(.film) .vz-rb{display:none}
+.vz .fl-id,.vz .sk-buy{position:absolute;z-index:3;display:block;bottom:calc(3rem + 100lvh - 100svh)}
+.vz .fl-id{inset-inline-start:var(--m);width:min(23vw,24rem)}
+.vz .fl-id>span{display:block}
+.vz .fl-nome{margin:.35rem 0 .75rem;font-size:clamp(1.6rem,2.5vw,2.5rem);font-weight:300;line-height:1.16;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+.vz .fl-id .g,.vz .sk-dim{color:var(--grigio)}
+.vz .fl-tg{display:none}
+.vz .sk-buy{inset-inline-end:var(--m);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.8rem 1.25rem;width:clamp(15rem,23.5vw,23rem);padding:0 1.25rem;font-size:.875rem;line-height:1.6}
+.vz .sk-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.vz-p .barra{grid-column:1/-1;width:auto;margin:0 -1.25rem;font-size:.875rem}
+/* si tocca il capo, il nome o la barra: il nero intorno non è un pulsante, e la barra si accende solo col mouse sopra */
+.vz-p.is-on{pointer-events:none!important}
+.vz-p.is-on .capo,.vz-p.is-on .fl-id,.vz-p.is-on .sk-buy{pointer-events:auto}
+.vz-p:focus-visible{outline:none}
+.vz-p:focus-visible .barra{outline:1px solid var(--bianco);outline-offset:3px}
+
+/* taglia e prezzo: due colonne dove ci stanno, altrimenti il prezzo di boutique va sotto (le stesse misure in pezzo.css) */
+@media(min-width:1366px){.vz .sk-buy{width:clamp(21rem,23.5vw,23rem)}}
+@media(min-width:900px) and (max-width:1365px){
+  .vz .sk-buy{grid-template-columns:minmax(0,1fr);gap:0;width:clamp(15rem,23.5vw,21rem)}
+  .vz-p .barra{margin-top:.8rem}
+}
+@media(min-width:900px) and (max-width:1180px){.vz .fl-id{width:min(25vw,24rem)}.vz .fl-id .g{max-width:12.5rem}}
+
+/* ── i quattro controlli: foto a sinistra e parole a destra, come nella scheda ── */
+html[lang="ja"] :is(h1,h2){word-break:auto-phrase}      /* in giapponese si va a capo tra le parole, non dentro */
+.hmet{display:grid;gap:2.2rem;padding:clamp(4.5rem,13vh,8rem) var(--m)}
+.hmet-media{overflow:hidden}
+.hmet-media img{width:100%;aspect-ratio:4/3;object-fit:cover;will-change:transform}
+.tit{font-size:clamp(1.6rem,2.78vw,2.5rem);font-weight:300;line-height:1.2;letter-spacing:.003em;text-transform:uppercase;text-wrap:balance;color:var(--bianco)}
+.hmet-copy>p:first-child{margin-bottom:.35rem;color:var(--bianco)}
+.hmet-ctrl{display:grid;gap:1.1rem;margin:1.8rem 0 1.9rem}
+.hmet-ctrl b{display:block;font-weight:400;color:var(--bianco)}
+.hmet-ctrl span{display:block}
+.hmet-ctrl span::first-letter{text-transform:uppercase}
+
+/* ── come si paga ── */
+.hpay{display:grid;gap:2rem;padding:0 var(--m) clamp(4.5rem,13vh,8rem)}
+.hpay-title{font-size:clamp(1.6rem,2.78vw,2.5rem);font-weight:300;line-height:1.2;letter-spacing:.003em;text-transform:uppercase;color:var(--bianco)}
+.hpay-title span{display:block}
+.hpay-promise{margin-top:.75rem;color:var(--bianco)}
+.hpay-logos{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem clamp(1.5rem,2.5vw,2.4rem)}
+.hpay-logos img{width:auto;height:1.35rem;filter:brightness(0) invert(1);opacity:.92}
+.hpay-closing{margin-top:1.6rem}
+.hpay-closing span{display:block}
+
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+  .hmet,.hpay{grid-template-columns:minmax(0,58fr) minmax(360px,42fr);gap:0}
+  .hmet{align-items:center}
+  .hmet-media img{aspect-ratio:5/4}
+  .hmet-copy,.hpay-dx{padding-inline-start:clamp(2.6rem,5vw,6rem)}
+  .hmet-copy>*{max-width:32rem}
+  .hpay{align-items:start}
+}
+
+/* ── vendi: la fascia Tiffany (base.css) ── */
+.fascia>p:first-child{margin:0 auto .35rem}
+.fascia .barra{justify-content:space-between}
+.fascia .barra svg{width:17px;height:17px;flex:none}
+
+/* ── comparse ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1.1s var(--e),transform 1.2s var(--e)}
+.reveal.visible,html:not(.film) .reveal{opacity:1;transform:none}
+
+/* ── area e valuta, alla prima visita ── */
+.geov{position:fixed;inset:0;z-index:520;display:flex;align-items:center;justify-content:center;padding:var(--m);background:rgba(0,0,0,.72);opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+.geov.open{opacity:1;visibility:visible;transition-delay:0s}
+.geobox{width:100%;max-width:33rem;max-height:100%;overflow-y:auto;padding:2rem 1.75rem 1.75rem;background:var(--nero);border:1px solid var(--riga)}
+.geo-title{margin:.35rem 0 .5rem;font-size:1.5rem;font-weight:300;line-height:1.25;letter-spacing:.02em;text-transform:uppercase;color:var(--bianco)}
+.geo-title{text-wrap:balance}
+.geo-title em{font-style:normal}
+.geo-row{display:grid;gap:1rem 1.25rem;margin:1.4rem 0 1.6rem}
+@media(min-width:560px){.geo-row{grid-template-columns:1fr 1fr}}
+.geo-field{min-width:0}
+.geo-field label{display:block}
+.geo-sel{display:block;width:100%;min-height:44px;margin:0;padding:0;border:0;border-bottom:1px solid var(--tenue);border-radius:0;background:var(--nero);color:var(--bianco);-webkit-appearance:none;appearance:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.geo-confirm{display:flex;align-items:center;width:100%;min-height:54px;padding:0 1.25rem;border:0;background:var(--bianco);color:var(--nero);cursor:pointer;transition:background-color .3s}
+.geo-confirm:hover{background:var(--tiffany)}
+#pgline{display:none}
+
+@media(max-width:899px),(max-aspect-ratio:1/1){
+  .rx-title,.rx-scene{display:block;left:0;right:0;bottom:10svh}
+  .rx-title>:not(a),.rx-scene>:not(a){margin-left:var(--m);margin-right:var(--m)}
+  .rx-title>p:not(.rx-kicker),.rx-scene>span{max-width:22rem;margin-bottom:1.5rem}
+  .rx-title .barra,.rx-scene .barra{width:100%;padding:0 var(--m)}
+  .rx-panel-media img{object-position:center 27%}
+  .vz .fl-id{left:var(--m);right:var(--m);width:auto;bottom:calc(54px + 1.5rem + env(safe-area-inset-bottom) + 100lvh - 100svh)}
+  .vz .fl-id>span:first-child{display:flex;justify-content:space-between;gap:1rem}
+  .vz .fl-tg{display:block}
+  .vz .fl-nome{margin:.2rem 0 .5rem;font-size:clamp(1.5rem,6.6vw,2.2rem)}
+  .vz .sk-buy{left:0;right:0;bottom:calc(100lvh - 100svh);display:block;width:auto;padding:0}
+  .vz .sk-buy>:not(.barra){display:none}
+  .vz-p .barra{margin:0;padding:0 var(--m) env(safe-area-inset-bottom);font-size:.9375rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1!important;transform:none!important}
+}

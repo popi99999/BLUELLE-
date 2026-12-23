@@ -1,0 +1,31 @@
+/* Bluèlle — il capo che gira (3D) e il visore a tutto schermo */
+.t3-canvas{position:absolute;top:0;left:0;z-index:1;width:100%;height:100%;max-width:none;visibility:hidden;opacity:0;transform-origin:0 0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.t3-canvas.is-drag{cursor:grabbing}
+.is-3d .t3-canvas{visibility:visible}      /* quanto si vede lo decide giro.js: in cima c'è la foto */
+.fl .capo{pointer-events:none}
+.is-3d .fl-b,.is-3d .fl-rb{opacity:0!important}
+/* «Giralo tu»: una voce sotto il nome, come quelle della scheda */
+.t3-spin{display:block;min-height:44px;margin-top:.2rem;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-3);text-decoration-thickness:1px;text-underline-offset:.32em;visibility:hidden;opacity:0;transition:opacity .5s ease,text-decoration-color .3s}
+.t3-spin.on{visibility:visible;opacity:1}
+.t3-spin:hover{text-decoration-color:var(--ink)}
+.no-3d .t3-spin{display:none}
+@media(max-width:899px),(max-aspect-ratio:1/1){.t3-spin{position:absolute;right:0;bottom:-.65rem;margin:0}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){.t3-spin{position:absolute;left:0;top:100%;min-height:0;margin:.15rem 0 0;padding:.22rem 0}}
+.bx-3d{width:48px;padding:0;justify-content:center;border-radius:50%}
+/* il visore */
+html.t3-v-open,html.t3-v-open body{overflow:hidden}
+.t3-v{position:fixed;inset:0;z-index:1650;background:var(--nero);color:var(--bianco);font:400 .9375rem/1.5 var(--f);touch-action:none;overscroll-behavior:contain;opacity:0;transition:opacity .35s ease}
+.t3-v.on{opacity:1}
+.t3-v[hidden]{display:none}
+.t3-v-stage{position:absolute;inset:0;touch-action:none;cursor:grab}
+.t3-v-stage:active{cursor:grabbing}
+.t3-v-stage canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:1!important;visibility:visible!important;transform:none!important;animation:none!important;touch-action:none}
+.t3-v-top{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;height:calc(var(--nav) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--m) 0;pointer-events:none}
+.t3-v-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3-v-x{pointer-events:auto;min-height:44px}
+.t3-v-hint{position:absolute;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:2;margin:0;padding:0 var(--m);text-align:center;color:var(--grigio);pointer-events:none;transition:opacity .6s ease}
+.t3-v-hint.off{opacity:0}
+.t3-v-bar{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:2;display:flex;align-items:center;gap:1.2rem;transform:translateX(-50%)}
+.t3-v-bar button{min-width:44px;height:44px;text-decoration:underline;text-decoration-color:var(--tenue);text-decoration-thickness:1px;text-underline-offset:.32em}
+.t3-v-bar button[data-v="in"],.t3-v-bar button[data-v="out"]{font-size:1.5rem;font-weight:300;text-decoration:none}
+@media(prefers-reduced-motion:reduce){.t3-v,.t3-spin{transition:none}}

@@ -25,14 +25,16 @@ test('every app page loads generated locales and daily rates before app.js', () 
   }
 });
 
-test('terms loads generated locales and offers the full locale set', () => {
+test('terms uses the shared picker, which offers the full locale set', () => {
   const html = fs.readFileSync(path.join(root, 'termini.html'), 'utf8');
-  assert.ok(html.indexOf('assets/i18n-generated.js') > html.indexOf('assets/i18n.js'));
-  const optionCodes = Array.from(
-    html.matchAll(/<option\s+value="([a-z]{2})">/g),
-    (match) => match[1],
-  );
-  assert.deepEqual(optionCodes, locales);
+  const app = fs.readFileSync(path.join(root, 'assets', 'app.js'), 'utf8');
+  const generatedAt = html.indexOf('assets/i18n-generated.js');
+  assert.ok(generatedAt > html.indexOf('assets/i18n.js'));
+  assert.ok(html.indexOf('assets/app.js') > generatedAt, 'the shared picker must load after the locales');
+  assert.match(html, /id="langBtn"/, 'the language button must be in the menu');
+  const list = app.slice(app.indexOf('const LANGS='), app.indexOf('const LANG_BY_CODE='));
+  const codes = Array.from(list.matchAll(/code:\s*'([a-z]{2})'/g), (match) => match[1]);
+  assert.deepEqual(codes, locales);
 });
 
 test('app delegates live exchange-rate loading to the daily cache module', () => {
@@ -58,12 +60,13 @@ test('the i18n core sets right-to-left direction only for Arabic', () => {
 });
 
 test('Arabic and CJK locales receive readable native-script typography', () => {
-  const css = fs.readFileSync(path.join(root, 'assets', 'styles.css'), 'utf8');
-  const terms = fs.readFileSync(path.join(root, 'termini.html'), 'utf8');
-  assert.match(css, /html\[lang="ar"\]\{--f-disp:/);
-  assert.match(css, /html\[lang="zh"\],html\[lang="ja"\],html\[lang="ko"\]\{--f-disp:/);
+  const css = fs.readFileSync(path.join(root, 'nero', 'base.css'), 'utf8');
+  assert.match(css, /html\[lang="ar"\]\{--f:/);
+  assert.match(css, /html\[lang="zh"\],html\[lang="ja"\],html\[lang="ko"\]\{--f:/);
   assert.match(css, /html\[lang="ar"\] \[data-i\][^{]*\{[^}]*letter-spacing:0!important;[^}]*text-transform:none!important/);
-  assert.match(css, /html\[lang="ar"\] \.brand-word\{direction:ltr;unicode-bidi:isolate\}/);
-  assert.match(terms, /html\[lang="ar"\]\{--f-disp:/);
-  assert.match(terms, /html\[lang="zh"\],html\[lang="ja"\],html\[lang="ko"\]\{--f-disp:/);
+  assert.match(css, /html\[lang="ar"\][^{]*\{[^}]*direction:ltr;[^}]*unicode-bidi:isolate/);
+  for (const page of [...appPages, 'termini.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.match(html, /nero\/base\.css/, `${page} must load the shared typography`);
+  }
 });

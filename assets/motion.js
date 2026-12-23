@@ -1,4 +1,4 @@
-/* Bluèlle — motion layer (cursor, split-text, veil transitions, parallax, nav) */
+/* Bluèlle — motion layer (split-text, parallax, nav) */
 (function(){
 'use strict';
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,7 +26,7 @@ function initLenis(){
       easing:function(t){return Math.min(1,1-Math.pow(1-t,4));}
     }
   });
-  window.BLUELLE_LENIS=lenis;
+  window.BLUELLE_LENIS=window.blLenis=lenis;
   if(hasGsap){
     lenis.on('scroll',ScrollTrigger.update);
     gsap.ticker.add(function(time){lenis.raf(time*1000);});
@@ -117,39 +117,7 @@ function initHomeVideos(){
 }
 initHomeVideos();
 
-/* ── PAGE TRANSITION VEIL ─────────────────────────── */
-var veil=document.createElement('div');
-veil.className='ptv';
-veil.innerHTML='<span class="ptv-mark brand-word" aria-label="Bluèlle">BLUÈLLE</span>';
-document.body.appendChild(veil);
-var cameFromInternal=false;
-try{cameFromInternal=sessionStorage.getItem('bl_nav')==='1';sessionStorage.removeItem('bl_nav');}catch(e){}
-/* se la pagina e gia coperta dal sipario disegnato al primo frame (ptv-pre, nell'HTML),
-   non se ne aggiunge un secondo */
-if(cameFromInternal && !document.getElementById('intro') && !reduced && !document.documentElement.classList.contains('ptv-pre')){
-  veil.classList.add('out');
-  veil.addEventListener('animationend',function(){veil.classList.remove('out');});
-}
-document.addEventListener('click',function(e){
-  if(reduced)return;
-  var a=e.target.closest&&e.target.closest('a[href]');
-  if(!a)return;
-  var href=a.getAttribute('href')||'';
-  if(a.target==='_blank'||href.indexOf('#')===0||/^https?:\/\//.test(href)&&a.host!==location.host)return;
-  if(!/\.html(\?|#|$)/.test(href)&&href!=='/'&&href!=='')return;
-  if(/^https?:\/\//.test(href)&&a.host!==location.host)return;
-  // same-page anchor with hash to same file
-  var clean=href.split('#')[0];
-  var cur=location.pathname.split('/').pop()||'index.html';
-  if(clean===''||clean===cur){return;}
-  e.preventDefault();
-  try{sessionStorage.setItem('bl_nav','1');}catch(err){}
-  veil.classList.add('in');
-  setTimeout(function(){location.href=href;},560);
-},true);
-/* tornando indietro (iPhone in particolare) la pagina torna dalla cache così com'era, con il
-   velo ancora chiuso: va riaperto, altrimenti si vede solo il colore del velo */
-window.addEventListener('pageshow',function(e){if(e.persisted){veil.classList.remove('in');veil.classList.remove('out');}});
+/* il passaggio da una pagina all'altra è in nero/filo.js (la linea Tiffany) */
 
 /* ── SPLIT-TEXT REVEAL ────────────────────────────── */
 function splitEl(el){
@@ -325,6 +293,7 @@ function initHomeShowcase(){
     return Math.max(min,Math.min(max,value));
   }
 
+  var stretto=window.matchMedia('(max-width:899px),(max-aspect-ratio:1/1)');
   function syncPatekHome(){
     syncQueued=false;
     panels.forEach(function(panel){
@@ -341,6 +310,7 @@ function initHomeShowcase(){
       if(copy){
         var copyRange=(copy.offsetHeight||220)/2;
         var copyY=clamp((-top/h)*copyRange,-copyRange,copyRange);
+        if(stretto.matches)copyY=Math.min(copyY,h/11);      // sul telefono la barra si ferma sul bordo del video, senza tagliarsi
         gsap.set(copy,{y:copyY,autoAlpha:1,force3D:true});
       }
     });
