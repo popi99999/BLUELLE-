@@ -1,0 +1,6 @@
+/* Bluèlle — per chi ha gli script spenti (sta dentro <noscript>): si toglie quello che senza script non fa niente.
+   Tutto il resto, testi, foto e acquisto, è già scritto nella pagina e si vede lo stesso. */
+#intro{display:none}
+.tt-m{visibility:hidden}                      /* il menu non si aprirebbe: le stesse voci sono nel piede */
+.tt{background:var(--nero)}                   /* la testata non sa quando scurirsi: è nera e basta */
+#bxBuy>button[data-buy]{display:none}         /* accanto c'è il collegamento vero al pagamento */

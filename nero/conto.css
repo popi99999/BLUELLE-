@@ -1,0 +1,9 @@
+/* Bluèlle — account: le poche cose che esistono solo qui. Campi, «Mostra» ed errori sono di modulo.css, il resto di base.css */
+#conto [data-vista]{scroll-margin-top:calc(var(--nav) + 2rem)}
+#conto h2:focus{outline:0}                              /* ci porta lo script quando cambia la scheda, non il tasto Tab */
+#a-avviso:not(:empty){margin-bottom:2rem;color:var(--bianco)}
+#a-avviso.testo:not(:empty){margin:0}
+#a-ciao,#a-mail{overflow-wrap:anywhere}
+#a-mail{margin-top:.4rem}
+#conto .voci .modulo{padding:.7rem 0 2.4rem}
+#conto .voci .vai{margin:-.7rem 0 1.3rem}

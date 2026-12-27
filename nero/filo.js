@@ -1,4 +1,4 @@
-/* Bluèlle — il filo tra le pagine. Sta in testa alla pagina perché deve esserci al primo disegno.
+/* Bluèlle — il filo tra le pagine. Sta in testa, subito dopo i fogli di stile, perché deve esserci al primo disegno.
    Passando da una pagina all'altra la linea Tiffany attraversa lo schermo e lascia la pagina nuova;
    se si è toccato un capo, quel capo resta e va al suo posto (data-capo = numero del pezzo).
    Dove il browser non lo sa fare la pagina cambia e basta, nero su nero. */
@@ -37,13 +37,17 @@
     return L.sort(function(a,b){return b.getBoundingClientRect().width-a.getBoundingClientRect().width;})[0]||null;
   }
   var url=function(x){return x&&x.url||'';};
+  /* un passaggio interrotto (si tocca altro, si torna indietro in fretta) non è un errore: la pagina cambia e basta */
+  function zitto(t){['ready','finished','updateCallbackDone'].forEach(function(k){if(t[k]&&t[k]['catch'])t[k]['catch'](function(){});});}
   w.addEventListener('pageswap',function(e){
     if(!e.viewTransition)return;
+    zitto(e.viewTransition);
     var a=e.activation||{},el=cerca(numero(url(a.entry))||numero(location.href));
     if(el)el.style.viewTransitionName='capo';
   });
   w.addEventListener('pagereveal',function(e){
     var t=e.viewTransition;if(!t)return;
+    zitto(t);
     var a=w.navigation&&w.navigation.activation||{},el=cerca(numero(location.href)||numero(url(a.from)));
     root.classList.add('cambio');
     if(el)el.style.viewTransitionName='capo';

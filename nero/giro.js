@@ -8,6 +8,7 @@
 (function(){
   'use strict';
   var d=document,w=window;
+  var qui=(d.currentScript&&d.currentScript.src||new URL('nero/giro.js',d.baseURI).href).replace(/[^\/]*$/,'');
   var $=function(s,r){return (r||d).querySelector(s);};
   var $$=function(s,r){return [].slice.call((r||d).querySelectorAll(s));};
   var clamp=function(v,a,b){return v<a?a:v>b?b:v;};
@@ -38,18 +39,23 @@
   function angleAt(s){return lungo(GIRO,s);}
 
   /* ── la scena ── */
-  var gl=false,THREE=w.THREE,renderer=null,scene,camera,group,ready=false,failed=false;
+  var gl=false,THREE=null,renderer=null,scene,camera,group,ready=false,failed=false;
   var g=null,vw=1,vh=1,lastA=null,lastSize='',ox=0,oy=0,fp=0;
   function webgl(){
-    try{var c=d.createElement('canvas');return !!(w.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(e){return false;}
+    try{
+      var c=d.createElement('canvas'),x=w.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')),y=x&&x.getExtension('WEBGL_lose_context');
+      if(y)y.loseContext();                              // era solo una prova: il posto serve a quello vero
+      return !!x;
+    }catch(e){return false;}
   }
   function fallback(){
     failed=true;film.classList.remove('is-3d');film.classList.add('no-3d');
     if(cv)cv.style.display='none';
     if(fa)fa.style.opacity='';
   }
-  if(!THREE||!webgl())fallback();
-  else{
+  /* three.js (600 KB) arriva solo quando la pagina è già pronta; finché non c'è, e se non arriva, resta il film con le foto */
+  function accendi(){
+    THREE=w.THREE;
     try{
       renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
       renderer.setClearColor(0x000000,0);
@@ -60,8 +66,18 @@
       var key=new THREE.DirectionalLight(0xffffff,.58);key.position.set(-.45,.55,.75);scene.add(key);
       if(FD.rim){var rim=new THREE.DirectionalLight(0xdfe8ff,FD.rim);rim.position.set(.6,.45,-.8);scene.add(rim);}
       gl=true;
-      cv.addEventListener('webglcontextlost',function(e){e.preventDefault();fallback();},false);
+      cv.addEventListener('webglcontextlost',function(e){e.preventDefault();fallback();if(V.on)closeViewer();},false);
     }catch(e){fallback();}
+    if(gl){gesti();carica();}
+  }
+  function chiama3(){
+    if(!webgl()){fallback();return;}
+    import(new URL('lib/three.min.js',qui).href).then(accendi)['catch'](fallback);
+  }
+  if((w.navigator.connection&&w.navigator.connection.saveData)||!cv)fallback();
+  else{
+    var presto=function(){if(w.requestIdleCallback)w.requestIdleCallback(chiama3,{timeout:600});else w.setTimeout(chiama3,120);};
+    if(d.readyState==='complete')presto();else w.addEventListener('load',presto,{once:true});
   }
 
   /* le altezze della forma: PNG a 16 bit (rosso = byte alto, verde = byte basso, centesimi di pixel) */
@@ -103,16 +119,35 @@
     };
     return m;
   }
+  /* si prepara un passo alla volta, un fotogramma per ciascuno: mentre la forma nasce la pagina continua a scorrere */
+  function respiro(){
+    return new Promise(function(ok){
+      w.requestAnimationFrame(function(){w.setTimeout(ok,0);});
+      w.setTimeout(ok,150);                              // in una scheda nascosta i fotogrammi non arrivano
+    });
+  }
+  function aPassi(L){
+    return L.reduce(function(prima,f){return prima.then(respiro).then(function(){if(!failed)f();});},Promise.resolve());
+  }
+  function prove(){renderer.compile(scene,camera);}      // i programmi della scheda grafica, prima del primo disegno
+
   var TEX=[];                                           // [texture, nome del file] per l'alta definizione
-  function build(h,imF,imB){
-    var tF=texture(imF),tB=texture(imB);
+  function build(imH,imF,imB){
+    var h,tF,tB,gF,gB;
+    return aPassi([
+      function(){h=heights(imH);gF=shell(h,1);},
+      function(){gB=shell(h,-1);},
+      function(){tF=texture(imF);renderer.initTexture(tF);},
+      function(){tB=texture(imB);renderer.initTexture(tB);},
+      function(){vesti(gF,gB,tF,tB);size();},
+      prove,pronto]);
+  }
+  function vesti(gF,gB,tF,tB){
     TEX=[[tF,'front-'],[tB,'back-']];
     var out=function(t){return bordo(new THREE.MeshLambertMaterial({map:t}));};
     // l'interno del capo: la stessa maglia, in ombra (si vede dall'orlo, dai polsini, dal collo)
     var inn=function(t){return bordo(new THREE.MeshBasicMaterial({map:t,color:0x463c35,side:THREE.BackSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));};
-    var gF=shell(h,1),gB=shell(h,-1);
     group.add(new THREE.Mesh(gF,out(tF)),new THREE.Mesh(gB,out(tB)),new THREE.Mesh(gF,inn(tF)),new THREE.Mesh(gB,inn(tB)));
-    pronto();
   }
   /* ── il berretto indossato ──────────────────────────────────────────────────
      Una forma di rivoluzione a sezione ellittica (la testa), in cm, con le misure di beanie.json:
@@ -195,22 +230,25 @@
     return [new THREE.Mesh(g1,out),new THREE.Mesh(g2,out),new THREE.Mesh(g1,inn),new THREE.Mesh(g2,inn)];
   }
   function buildBeanie(imA,imN){
-    var tA=texture(imA),tN=texture(imN);
-    TEX=[[tA,'atlas-'],[tN,'normal-']];
-    tA.wrapS=tN.wrapS=THREE.RepeatWrapping;
-    beanieMeshes(BEANIE,tA,tN).forEach(function(m){group.add(m);});
-    pronto();
+    var tA,tN,intorno=function(im){var t=texture(im);t.wrapS=THREE.RepeatWrapping;renderer.initTexture(t);return t;};
+    return aPassi([
+      function(){tA=intorno(imA);},
+      function(){tN=intorno(imN);TEX=[[tA,'atlas-'],[tN,'normal-']];},
+      function(){beanieMeshes(BEANIE,tA,tN).forEach(function(m){group.add(m);});},
+      size,prove,pronto]);
   }
 
   var variant=w.innerWidth<900?'m':'d';
-  if(gl&&BEANIE){
+  function carica(){
+  if(BEANIE){
     Promise.all([loadImage(FD.base+'atlas-'+variant+'.webp'),loadImage(FD.base+'normal-'+variant+'.webp')])
-      .then(function(r){buildBeanie(r[0],r[1]);})
+      .then(function(r){return buildBeanie(r[0],r[1]);})
       ['catch'](function(){fallback();ready=true;});
-  }else if(gl){
+  }else{
     Promise.all([loadImage(FD.base+'h.png'),loadImage(FD.base+'front-'+variant+'.webp'),loadImage(FD.base+'back-'+variant+'.webp')])
-      .then(function(r){build(heights(r[0]),r[1],r[2]);})
+      .then(function(r){return build(r[0],r[1],r[2]);})
       ['catch'](function(){fallback();ready=true;});
+  }
   }
 
   /* l'inquadratura: il capo in 3D sta esattamente dove sta quello della foto, grande uguale */
@@ -346,7 +384,7 @@
       if(k<1)homeId=requestAnimationFrame(step);else{yawU=0;lastA=null;conMano(false);}
     })(t0);
   }
-  if(gl&&cv){
+  function gesti(){
     cv.addEventListener('pointerdown',function(e){
       if(!ready||failed||V.on||!e.isPrimary||e.button>0||curE>0)return;
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
@@ -379,23 +417,43 @@
     spin.addEventListener('click',function(){openViewer(spin);});
     var tools=d.querySelector('.bx-tools');
     if(tools){
-      var b3=d.createElement('button');b3.type='button';b3.className='bx-3d';
-      b3.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg>';
-      b3.setAttribute('aria-label','Gira il capo in 3D');
+      var b3=crea('button',{type:'button','class':'bx-3d'},disegno('M20 12a8 8 0 1 1-2.4-5.7','M20 4v4h-4'));
+      parole(function(){b3.setAttribute('aria-label',t('pz_gira_aria','Gira il capo in 3D'));});
       tools.insertBefore(b3,$('#bxZoom'));
       b3.addEventListener('click',function(){openViewer(b3);});
     }
   }
 
+  /* le parole del visore, nella lingua scelta; niente HTML scritto come testo */
+  function t(k,it){return w.Sito?w.Sito.t(k,it):it;}
+  function parole(fn){if(w.Sito)w.Sito.quando(fn);else fn();}
+  function crea(tag,attr,figli){
+    var e=d.createElement(tag);
+    Object.keys(attr||{}).forEach(function(k){e.setAttribute(k,attr[k]);});
+    [].concat(figli||[]).forEach(function(x){e.appendChild(x.nodeType?x:d.createTextNode(x));});
+    return e;
+  }
+  function disegno(){
+    var NS='http://www.w3.org/2000/svg',s=d.createElementNS(NS,'svg'),a={viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.3','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'};
+    Object.keys(a).forEach(function(k){s.setAttribute(k,a[k]);});
+    [].forEach.call(arguments,function(x){var p=d.createElementNS(NS,'path');p.setAttribute('d',x);s.appendChild(p);});
+    return s;
+  }
   function buildViewer(){
-    var el=d.createElement('div');el.className='t3-v';el.hidden=true;
-    el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Il capo in 3D');
-    var name=(d.body.getAttribute('data-pname')||'');
-    el.innerHTML='<div class="t3-v-stage"></div>'+
-      '<div class="t3-v-top"><span class="t3-v-t"></span><button class="t3-v-x" type="button">Chiudi</button></div>'+
-      '<p class="t3-v-hint">Trascina per girarlo · due dita per ingrandire · doppio tocco per ricentrare</p>'+
-      '<div class="t3-v-bar"><button type="button" data-v="out" aria-label="Rimpicciolisci">−</button><button type="button" data-v="home">Ricentra</button><button type="button" data-v="in" aria-label="Ingrandisci">+</button></div>';
-    el.querySelector('.t3-v-t').textContent=name;
+    var dito=w.matchMedia('(hover: none)').matches;
+    var chiudi=crea('button',{'class':'t3-v-x',type:'button'}),aiuto=crea('p',{'class':'t3-v-hint'}),centra=crea('button',{type:'button','data-v':'home'}),
+        meno=crea('button',{type:'button','data-v':'out'},'\u2212'),piu=crea('button',{type:'button','data-v':'in'},'+');
+    var el=crea('div',{'class':'t3-v',role:'dialog','aria-modal':'true',tabindex:'-1','data-lenis-prevent':''},[   // tabindex: toccando il capo il fuoco resta qui, e Esc e le frecce funzionano ancora
+      crea('div',{'class':'t3-v-stage'}),
+      crea('div',{'class':'t3-v-top'},[crea('span',{'class':'t3-v-t'},d.body.getAttribute('data-pname')||''),chiudi]),
+      aiuto,crea('div',{'class':'t3-v-bar'},[meno,centra,piu])]);
+    el.hidden=true;
+    parole(function(){
+      el.setAttribute('aria-label',t('giro_nome','Il capo in 3D'));
+      chiudi.textContent=t('common_close','Chiudi');centra.textContent=t('giro_centra','Ricentra');
+      meno.setAttribute('aria-label',t('giro_meno','Rimpicciolisci'));piu.setAttribute('aria-label',t('giro_piu','Ingrandisci'));
+      aiuto.textContent=dito?t('giro_aiuto_dito','Trascina per girarlo · due dita per ingrandire · doppio tocco per ricentrare'):t('giro_aiuto_mouse','Trascina per girarlo · rotella per ingrandire · doppio clic per ricentrare');
+    });
     d.body.appendChild(el);
     V.el=el;V.stage=el.querySelector('.t3-v-stage');
     el.querySelector('.t3-v-x').addEventListener('click',closeViewer);
@@ -457,7 +515,7 @@
       else if(k==='-'){vZoomTo(V.zoom/1.35);}
       else if(k==='Tab'){                                 // il fuoco resta nel visore
         var f=[].slice.call(el.querySelectorAll('button')),i=f.indexOf(d.activeElement);
-        e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+        e.preventDefault();f[i<0?(e.shiftKey?f.length-1:0):(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
       }
     });
     w.addEventListener('resize',function(){if(V.on){vResize();vRender();}});

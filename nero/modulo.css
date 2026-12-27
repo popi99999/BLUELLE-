@@ -1,0 +1,78 @@
+/* Bluèlle — i moduli, uguali ovunque: scrivici, vendi, account, tracking.
+   L'etichetta piccola sopra, una riga sottile sotto, nessun riquadro. La riga è bianca dove stai scrivendo e dove c'è da
+   correggere; gli errori si dicono con le parole, sotto il campo giusto. Il Tiffany è uno solo: la scelta fatta.
+   Quello che si scrive è a 16 px: sotto, l'iPhone ingrandisce la pagina a ogni campo. */
+.modulo{--passo:clamp(1.7rem,3.4vh,2.3rem);position:relative;display:grid;gap:var(--passo);margin:0;color:var(--bianco);text-align:start}
+.riga-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14.5rem),1fr));gap:var(--passo) clamp(1.4rem,2.4vw,2.6rem)}      /* affiancati se c'è posto per tutti e due */
+
+/* ── il campo ── */
+.campo{position:relative;margin:0;padding:0;border:0}
+.campo>:is(label,legend){display:block;width:100%;padding:0;color:var(--grigio);font:400 var(--et)/1.45 var(--f);transition:color .3s}
+.campo:focus-within>label{color:var(--bianco)}
+.campo>.nota{margin-top:.3rem}
+.campo input:where(:not([type="radio"],[type="checkbox"],[type="file"])),.campo select,.campo textarea{
+  display:block;width:100%;min-height:3rem;margin:0;padding:.5rem 0 .6rem;border:0;border-bottom:1px solid var(--riga);border-radius:0;background:none;color:var(--bianco);
+  font:400 1rem/1.5 var(--f);letter-spacing:0;text-align:start;-webkit-appearance:none;appearance:none;transition:border-color .3s}
+.campo textarea{min-height:8.25rem;max-height:min(60vh,30rem);resize:vertical;field-sizing:content;overscroll-behavior:contain}      /* cresce con il testo, dove il browser lo sa fare */
+.campo select{padding-inline-end:1.6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M.5 1l5 5 5-5' fill='none' stroke='%23fff'/%3E%3C/svg%3E") right .15rem center/11px 7px no-repeat;text-overflow:ellipsis;cursor:pointer}
+[dir="rtl"] .campo select{background-position:left .15rem center}
+.campo option{background:#000;color:#fff}
+.campo ::placeholder{color:var(--grigio);opacity:.75}
+@media(hover:hover){.campo :is(input,select,textarea):hover,.campo-riga:hover{border-bottom-color:var(--tenue)}}
+.campo :is(input,select,textarea):is(:focus,[aria-invalid="true"]),.campo-riga:is(:focus-within,:has([aria-invalid="true"])){border-bottom-color:var(--bianco)}
+.campo :is(input:where(:not([type="radio"],[type="checkbox"])),select,textarea):focus{outline:1px solid transparent;outline-offset:3px}      /* si vede con i colori forzati di Windows */
+.campo input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 6rem #000 inset;caret-color:#fff}
+.campo input:autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 6rem #000 inset;caret-color:#fff}
+[dir="rtl"] .campo :is([type="email"],[type="tel"],[inputmode="decimal"],[inputmode="numeric"]){direction:ltr;text-align:right}
+.errore{margin:.6rem 0 0;color:var(--bianco);font:400 var(--et)/1.55 var(--f);overflow-wrap:anywhere}
+/* un comando dentro la riga del campo: «Mostra» accanto alla password */
+.campo-riga{display:flex;align-items:stretch;border-bottom:1px solid var(--riga);transition:border-color .3s}
+.campo-riga input{flex:1;border-bottom:0!important}
+.campo-riga button{flex:none;min-height:44px;margin:0;padding:0;padding-inline-start:1.2rem;border:0;background:none;color:var(--grigio);font:400 var(--et)/1.4 var(--f);cursor:pointer;transition:color .3s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.campo-riga button:hover{color:var(--bianco)}}
+
+/* ── una scelta: righe come quelle delle domande, un quadratino che si accende ── */
+.scelta>legend{margin-bottom:.35rem}
+.scelta>label{display:flex;align-items:center;gap:1.1rem;min-height:3.6rem;padding:.85rem 0;border-bottom:1px solid var(--riga);font:300 clamp(1.0625rem,1.25vw,1.25rem)/1.4 var(--f);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.scelta>label:has(:checked){color:var(--bianco)}
+@media(hover:hover){.scelta>label:hover{color:var(--bianco)}}
+.spunta{display:flex;align-items:flex-start;gap:.9rem;color:var(--grigio);font:400 var(--et)/1.6 var(--f);cursor:pointer}
+.scelta input,.spunta input{-webkit-appearance:none;appearance:none;flex:none;width:.8125rem;height:.8125rem;margin:0;border:1px solid var(--grigio);background:none;cursor:pointer;transition:background-color .25s,border-color .25s}
+.spunta input{margin-top:.3rem}
+:is(.scelta,.spunta) input:checked{border-color:var(--tiffany);background:var(--tiffany)}
+:is(.scelta,.spunta) input:focus-visible{outline:1px solid var(--bianco);outline-offset:4px}
+
+/* ── le foto: una fila ordinata, «Togli» in parole ── */
+@media(scripting:enabled){.foto>input[type="file"]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}      /* al suo posto i nostri comandi */
+.foto-fila{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem .6rem;margin:1.2rem 0 0;padding:0;list-style:none}
+.foto-una{display:block;aspect-ratio:3/4;overflow:hidden;background:rgba(255,255,255,.07)}
+.foto-una img{width:100%;height:100%;object-fit:cover}
+.foto-togli,.pezzo-togli{min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--grigio);font:400 var(--et)/1.4 var(--f);text-decoration:underline;text-decoration-color:var(--tenue);text-decoration-thickness:1px;text-underline-offset:.32em;cursor:pointer;transition:color .3s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){:is(.foto-togli,.pezzo-togli):hover{color:var(--bianco)}}
+.foto-conta{margin-top:.2rem;font-variant-numeric:tabular-nums}
+.foto-azioni,.modulo-aiuti{display:flex;flex-wrap:wrap;align-items:center;gap:0 2.4rem;margin-top:.5rem}
+.modulo .vai{margin:0;padding:0;border:0;background:none;text-align:start;cursor:pointer}
+.foto-trascina{color:var(--grigio)}
+.foto.is-sopra{outline:1px solid var(--bianco);outline-offset:1.1rem}
+@media(hover:hover) and (pointer:fine){.modulo .foto-scatta{display:none}}      /* scattare: telefoni e tablet; trascinare: computer */
+@media not all and (hover:hover) and (pointer:fine){.foto-trascina{display:none}}
+
+/* ── di quale pezzo si parla ── */
+.modulo-pezzo{display:flex;align-items:center;gap:1.3rem;padding-bottom:var(--passo);border-bottom:1px solid var(--riga)}
+.modulo-pezzo img{flex:none;width:5.25rem;height:auto;aspect-ratio:3/4;object-fit:cover;background:rgba(255,255,255,.07)}
+.modulo-pezzo p{margin:0}
+.modulo-pezzo p>span{display:block}
+.pezzo-marca{margin-top:.35rem;color:var(--grigio);font:400 var(--et)/1.6 var(--f)}
+.pezzo-nome{color:var(--bianco);font:400 var(--tx)/1.4 var(--fs)}
+.modulo-pezzo.is-attesa .pezzo-dati{visibility:hidden}
+
+/* ── l'invio e quello che succede dopo ── */
+.modulo .barra[aria-disabled="true"]{background:var(--riga);color:var(--bianco);cursor:default}
+.modulo-stato:empty{margin-top:calc(var(--passo) * -1)}      /* c'è sempre, per i lettori di schermo; vuoto non occupa posto */
+.modulo-stato>p{margin:0}
+.modulo-fatto{outline:0}
+.modulo-vuoto{position:absolute;bottom:0;inset-inline-start:0;width:1px;height:1px;min-height:0;margin:0;padding:0;border:0;opacity:0;clip-path:inset(50%);pointer-events:none}
+.modulo button.filo-link{min-height:44px;margin:0;padding:0;border:0;background:none;font:400 var(--et)/1.4 var(--f);text-align:start;cursor:pointer}
+
+@media(prefers-contrast:more){.campo :is(input,select,textarea),.campo-riga,.scelta>label{border-bottom-color:var(--bianco)}}
+@media(forced-colors:active){:is(.scelta,.spunta) input{-webkit-appearance:auto;appearance:auto}}

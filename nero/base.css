@@ -1,22 +1,177 @@
-/* Bluèlle — quello che è uguale su ogni pagina.
-   Nero, bianco, un solo carattere (Open Sans), un solo margine, un solo pulsante (la barra bianca).
-   Il Tiffany compare due volte e basta: la linea che passa quando cambia ciò che guardi
-   (davanti e retro, un pezzo e il successivo, una pagina e l'altra) e la fascia che chiude la pagina.
+/* Bluèlle — quello che è uguale su ogni pagina. La carta grafica del sito sta qui.
+   Studiata su Audemars Piguet (pagina nera, titoli a due voci, collegamento con la linea) e
+   Patek Philippe (Open Sans leggero in maiuscolo, testi in serif, righe sottili, un colore solo per le etichette).
+   DUE CARATTERI: Open Sans per titoli, etichette, pulsanti, prezzi e moduli; il serif per la seconda voce
+   dei titoli (<em>) e per i testi da leggere. UN MARGINE, UN PULSANTE (la barra bianca), UN COLLEGAMENTO (.vai).
+   Il Tiffany: le etichette piccole, la linea che passa quando cambia ciò che guardi, la fascia che chiude la pagina.
    Il capo sul nero ha una misura sola, uguale in home e nella sua pagina: toccandolo resta fermo
    al suo posto mentre la pagina cambia intorno. */
+/* il carattere, in casa: Open Sans da 300 a 500 (licenza: font/OFL-open-sans.txt) */
+@font-face{font-family:'Open Sans';font-style:normal;font-weight:300 500;font-display:swap;src:url(font/open-sans-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Open Sans';font-style:normal;font-weight:300 500;font-display:swap;src:url(font/open-sans-greek.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Open Sans';font-style:normal;font-weight:300 500;font-display:swap;src:url(font/open-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Open Sans';font-style:normal;font-weight:300 500;font-display:swap;src:url(font/open-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* finché i caratteri non arrivano: Arial, Times e Georgia del dispositivo (Roboto e Noto su Android), portati alle
+   misure dei nostri. Il testo occupa già il suo posto e quando arriva quello vero non salta niente */
+@font-face{font-family:Arial;font-weight:300;src:local('Roboto'),local('Roboto-Regular');size-adjust:98.4%;ascent-override:108.6%;descent-override:29.8%;line-gap-override:0%}
+@font-face{font-family:Arial;font-weight:400;src:local('Roboto'),local('Roboto-Regular');size-adjust:103.9%;ascent-override:102.8%;descent-override:28.2%;line-gap-override:0%}
+@font-face{font-family:Arial;font-weight:500;src:local('Roboto'),local('Roboto-Regular');size-adjust:102.4%;ascent-override:104.4%;descent-override:28.6%;line-gap-override:0%}
+@font-face{font-family:Arial;font-weight:300;src:local('Arial'),local('ArialMT'),local('Arimo'),local('Liberation Sans');size-adjust:91.1%;ascent-override:117.3%;descent-override:32.2%;line-gap-override:0%}
+@font-face{font-family:Arial;font-weight:400;src:local('Arial'),local('ArialMT'),local('Arimo'),local('Liberation Sans');size-adjust:102.9%;ascent-override:103.9%;descent-override:28.5%;line-gap-override:0%}
+@font-face{font-family:Arial;font-weight:500;src:local('Arial'),local('ArialMT'),local('Arimo'),local('Liberation Sans');size-adjust:94.8%;ascent-override:112.7%;descent-override:30.9%;line-gap-override:0%}
+@font-face{font-family:'Times New Roman';font-weight:400;src:local('Noto Serif Italic'),local('NotoSerif-Italic');size-adjust:85.6%;ascent-override:121%;descent-override:39.1%;line-gap-override:0%}
+@font-face{font-family:'Times New Roman';font-weight:400;src:local('Times New Roman Italic'),local('TimesNewRomanPS-ItalicMT'),local('Tinos Italic'),local('Liberation Serif Italic');size-adjust:91%;ascent-override:113.9%;descent-override:36.8%;line-gap-override:0%}
+@font-face{font-family:Georgia;font-weight:400;src:local('Noto Serif'),local('NotoSerif'),local('NotoSerif-Regular');size-adjust:98.7%;ascent-override:104.9%;descent-override:33.9%;line-gap-override:0%}
+@font-face{font-family:Georgia;font-weight:400;src:local('Georgia'),local('Gelasio');size-adjust:105.4%;ascent-override:98.3%;descent-override:31.8%;line-gap-override:0%}
+/* fine del carattere */
+@font-face{font-family:'Serif Titoli';font-style:normal;font-weight:400;font-display:swap;src:url(font/serif-titoli-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Serif Titoli';font-style:normal;font-weight:400;font-display:swap;src:url(font/serif-titoli-greek.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Serif Titoli';font-style:normal;font-weight:400;font-display:swap;src:url(font/serif-titoli-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Serif Titoli';font-style:normal;font-weight:400;font-display:swap;src:url(font/serif-titoli-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Serif Testo';font-style:normal;font-weight:400;font-display:swap;src:url(font/serif-testo-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Serif Testo';font-style:normal;font-weight:400;font-display:swap;src:url(font/serif-testo-greek.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Serif Testo';font-style:normal;font-weight:400;font-display:swap;src:url(font/serif-testo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Serif Testo';font-style:normal;font-weight:400;font-display:swap;src:url(font/serif-testo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
-  --nero:#000;--bianco:#fff;--grigio:rgba(255,255,255,.66);--tenue:rgba(255,255,255,.42);--riga:rgba(255,255,255,.14);
+  --nero:#000;--bianco:#fff;--grigio:rgba(255,255,255,.72);--tenue:rgba(255,255,255,.47);--riga:rgba(255,255,255,.16);
   --tiffany:#81d8d0;--su-tiffany:#0b0b0b;
-  --f:'Open Sans',Arial,sans-serif;
-  --m:clamp(1.25rem,3.6vw,3.5rem);          /* il margine, uno solo */
+  --f:'Open Sans',Arial,sans-serif;                      /* titoli, etichette, pulsanti, prezzi, moduli */
+  --ft:'Serif Titoli','Times New Roman',serif;           /* la seconda voce dei titoli */
+  --fs:'Serif Testo',Georgia,serif;                      /* i testi da leggere */
+  --m:max(clamp(1.25rem,3.6vw,3.5rem),env(safe-area-inset-left),env(safe-area-inset-right));                       /* il margine, uno solo */
+  --stacco:clamp(4.5rem,14vh,9rem);                      /* l'aria sopra e sotto ogni sezione */
+  --t1:clamp(2.1rem,3.9vw,4.4rem);--t2:clamp(1.65rem,2.78vw,3.1rem);--t3:clamp(1.15rem,1.53vw,1.55rem);
+  --tx:clamp(1rem,1.18vw,1.1875rem);--et:.875rem;
   --nav:64px;
   --e:cubic-bezier(.16,1,.3,1);
 }
-html[lang="ar"]{--f:'Open Sans','SF Arabic','Geeza Pro',Tahoma,sans-serif}
-html[lang="zh"],html[lang="ja"],html[lang="ko"]{--f:'Open Sans','PingFang SC','Hiragino Sans','Yu Gothic','Apple SD Gothic Neo',sans-serif}
+html[lang="ar"]{--f:'Open Sans','SF Arabic','Geeza Pro',Tahoma,sans-serif;--ft:var(--f);--fs:var(--f)}
+html[lang="zh"],html[lang="ja"],html[lang="ko"]{--f:'Open Sans','PingFang SC','Hiragino Sans','Yu Gothic','Apple SD Gothic Neo',sans-serif;--ft:var(--f);--fs:var(--f)}
 html[lang="ar"] [data-i],html[lang="ar"] [data-i-placeholder],html[lang="ar"] [data-i-aria]{letter-spacing:0!important;text-transform:none!important}
 html[lang="ar"] :is(.tt-logo,.mn-logo,.pie-logo,.iname){direction:ltr;unicode-bidi:isolate}
-html{background:var(--nero);color-scheme:dark}
+html{background:var(--nero);color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) #000}
+
+/* ══ IL FONDO ══ uguale per tutte: le pagine non lo ripetono */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.is-locked{overflow:hidden;scrollbar-gutter:stable}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{margin:0;background:var(--nero);color:var(--bianco);font:400 .9375rem/1.6 var(--f);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+main{display:block}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
+:focus-visible{outline:1px solid var(--bianco);outline-offset:3px}
+.fascia :focus-visible{outline-color:var(--su-tiffany)}
+::selection{background:var(--tiffany);color:var(--su-tiffany)}
+[hidden]{display:none!important}
+.ni{white-space:nowrap}      /* non si spezza: T-Shirt, V-Neck, una cifra con la sua unità */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.salta{position:fixed;left:var(--m);top:.6rem;z-index:2000;padding:.8rem 1.1rem;background:var(--bianco);color:var(--nero);text-decoration:none;transform:translateY(-200%)}
+.salta:focus{transform:none}
+
+/* ══ LE PAROLE ══ */
+.t1,.t2,.t3{margin:0;color:var(--bianco);font-family:var(--f);font-weight:300;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word}
+.t1{font-size:var(--t1);line-height:1.04;letter-spacing:-.012em}
+.t2{font-size:var(--t2);line-height:1.1;letter-spacing:-.004em}
+.t3{font-size:var(--t3);line-height:1.32;letter-spacing:.03em}
+.t1 em,.t2 em,.t3 em{font-family:var(--ft);font-size:1.045em;font-style:normal;font-weight:400;letter-spacing:-.004em}   /* la seconda voce: corsivo leggero, sempre dopo la prima */
+.occhiello{margin:0 0 .75rem;color:var(--tiffany);font:400 var(--et)/1.45 var(--f);letter-spacing:.02em}
+.testo{max-width:34rem;margin:1.4rem 0 0;color:var(--grigio);font:400 var(--tx)/1.62 var(--fs);text-wrap:pretty}
+.testo+.testo{margin-top:1em}
+.testo.forte{color:var(--bianco)}
+.nota{margin:0;color:var(--grigio);font:400 var(--et)/1.6 var(--f)}
+/* il collegamento: una linea, poi le parole */
+.vai{display:inline-flex;align-items:center;gap:1rem;min-height:44px;margin-top:1.3rem;color:var(--bianco);font:500 var(--et)/1.4 var(--f);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.vai::before{content:'';flex:none;width:3rem;height:1px;background:currentColor;transform-origin:0 50%;transition:transform .6s var(--e)}
+[dir="rtl"] .vai::before{transform-origin:100% 50%}
+@media(hover:hover){.vai:hover::before{transform:scaleX(1.25)}}
+.vai:focus-visible{outline:1px solid currentColor;outline-offset:6px}
+
+/* chi ha scelto un'altra lingua o un'altra valuta non vede prima l'italiano e gli euro: aspettano quelle parole, non le foto (nero/prima.js) */
+html.attesa :is([data-i],[data-senza]),html.attesa-eur [data-eur]{visibility:hidden}
+
+/* ══ IL MOVIMENTO ══ uno solo. Lo accende nero/moto.js; html.film c'è solo se gli script girano e non si è chiesto meno
+   movimento: senza, è già tutto al suo posto. .su sale di poco e appare; data-split: le lettere del titolo salgono da sotto la riga */
+html.film .su{opacity:0;transform:translateY(22px);transition:opacity 1s ease,transform 1.2s var(--e)}
+html.film .su:is(.visto,.visible,.is-in){opacity:1;transform:none}
+html.film:not(.moto) .su{animation:su-salvo .01s linear 4s forwards}      /* se moto.js non arriva, dopo 4 secondi si vede tutto lo stesso */
+html.film:not(.passaggio) [data-split]:not(.split):not(.is-in){opacity:0;animation:su-salvo .01s linear 4s forwards}      /* il titolo aspetta il suo carattere, poi sale: mai intero, via, e di nuovo */
+html.passaggio:not(.moto) .su{opacity:1;transform:none;animation:none}      /* arrivando da un'altra pagina la linea scopre una pagina già pronta */
+@keyframes su-salvo{to{opacity:1;transform:none}}
+.split .w{display:inline-block;white-space:nowrap;clip-path:inset(-.14em -.3em -.1em)}      /* si taglia sotto la riga, non ai lati: il corsivo e gli accenti restano interi */
+.split .c{display:inline-block;transform:translateY(118%);transition:transform 1.1s var(--e);transition-delay:calc(var(--i) * 26ms + 120ms)}
+.split.is-in .c,html:not(.film) .split .c{transform:none}
+@media print{html.film :is(.su,[data-split]){opacity:1!important;transform:none!important}.split .c{transform:none}}
+
+/* ══ LE FORME ══ */
+/* a sinistra di cosa si parla, a destra cosa leggere o fare */
+.griglia{display:grid;gap:clamp(2rem,6vw,3rem);padding:0 var(--m) var(--stacco)}
+.griglia+.griglia{padding-top:var(--stacco);border-top:1px solid var(--riga)}
+main>.griglia:first-child{padding-top:calc(var(--nav) + env(safe-area-inset-top) + clamp(2rem,8vh,4.5rem))}      /* le pagine di servizio cominciano tutte alla stessa altezza */
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+  .griglia{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(2.6rem,6.5vw,7.5rem)}
+  .griglia>.fermo{position:sticky;top:calc(var(--nav) + clamp(2rem,8vh,4.5rem));align-self:start}
+}
+/* foto fino al bordo, testo accanto */
+.duo{display:grid;align-items:center}
+.duo-foto{position:relative;overflow:hidden;aspect-ratio:4/5;background:#0b0b0b}
+.duo-foto :is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.duo-testo{padding:clamp(2.4rem,7vw,3.4rem) var(--m) var(--stacco)}
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+  .duo{grid-template-columns:1fr 1fr;min-height:100svh}
+  .duo-foto{align-self:stretch;aspect-ratio:auto}
+  .duo-testo{padding:var(--stacco) var(--m) var(--stacco) clamp(2.6rem,6.5vw,7.5rem)}
+  .duo.gira .duo-foto{order:2}
+  .duo.gira .duo-testo{padding:var(--stacco) clamp(2.6rem,6.5vw,7.5rem) var(--stacco) var(--m)}
+}
+/* le voci che si aprono: una riga sottile, le parole, un più */
+.voci{border-bottom:1px solid var(--riga)}
+.voci>details{border-top:1px solid var(--riga)}
+.voci summary{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:4rem;padding:1rem 0;color:var(--bianco);font:300 clamp(1.0625rem,1.25vw,1.25rem)/1.4 var(--f);list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.voci summary::-webkit-details-marker{display:none}
+.voci summary::after{content:'';flex:none;width:13px;height:13px;background:linear-gradient(currentColor,currentColor) 50% 50%/100% 1px no-repeat,linear-gradient(currentColor,currentColor) 50% 50%/1px 100% no-repeat;opacity:.8;transition:background-size .45s var(--e)}
+.voci details[open]>summary::after{background-size:100% 1px,1px 0}
+.voci .testo{margin:0;padding:.1rem 2.5rem 1.7rem 0}
+[dir="rtl"] .voci .testo{padding-inline:0 2.5rem}
+.voci details::details-content{block-size:0;overflow:clip;transition:block-size .6s var(--e),content-visibility .6s allow-discrete}
+.voci details[open]::details-content{block-size:auto}
+/* le righe di una scheda tecnica: cosa, quanto */
+.righe{margin:0;border-bottom:1px solid var(--riga)}
+.righe>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.3rem 1.5rem;padding:1.05rem 0;border-top:1px solid var(--riga)}
+.righe dt{margin:0;color:var(--grigio);font:400 var(--et)/1.7 var(--f)}
+.righe dd{margin:0;color:var(--bianco);font:400 var(--tx)/1.55 var(--fs)}
+
+/* ══ LA CARTA DEL PEZZO ══ una sola: collezione, «Potrebbe piacerti», ovunque ci sia un capo da scegliere.
+   <ul class="pc-griglia"><li><a class="pc" href="pezzo-11.html">
+     <span class="pc-foto"><img class="a" …><img class="b" …></span>
+     <span class="pc-dati"><span class="pc-marca">Balenciaga</span><span class="pc-nome">Felpa Upside Down</span>
+       <span class="pc-taglia">Taglia M · Eccellente</span>
+       <span class="pc-prezzo"><span data-eur="315">315 €</span> <s data-eur="1100">1.100 €</s></span></span></a></li></ul> */
+.pc-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:2.6rem .8rem;margin:0;padding:0;list-style:none}
+@media(min-width:700px){.pc-griglia{grid-template-columns:repeat(3,minmax(0,1fr));gap:3.6rem 1.4rem}}
+@media(min-width:1080px){.pc-griglia{grid-template-columns:repeat(4,minmax(0,1fr));gap:4.4rem 1.6rem}}
+.pc{display:block;height:100%;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pc-foto{position:relative;display:block;aspect-ratio:3/4;overflow:hidden}
+.pc-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s ease,transform 1.4s var(--e)}
+.pc-foto .b{opacity:0}
+.pc-dati{display:block;padding-top:.9rem;font:400 var(--et)/1.6 var(--f)}
+.pc-dati>span{display:block}
+.pc-marca{color:var(--grigio)}
+.pc-nome{color:var(--bianco);font:400 var(--tx)/1.4 var(--fs);text-wrap:pretty}      /* sul telefono «V-Neck» e «T-Shirt» non si spezzano sul trattino */
+.pc-taglia{color:var(--grigio);margin-top:.3rem}
+.pc-prezzo{color:var(--bianco);font-variant-numeric:tabular-nums}
+.pc-prezzo>*{white-space:nowrap}
+.pc-prezzo s{margin-inline-start:.45rem;color:var(--tenue)}
+.pc.is-sold .pc-foto img{opacity:.42}
+.pc.is-sold .pc-foto .b{opacity:0}
+.pc.is-sold .pc-dati *{color:var(--grigio)}
+@media(hover:hover) and (pointer:fine){
+  .pc:hover .pc-foto img{transform:scale(1.03)}
+  .pc:not(.is-sold):hover .pc-foto .b.pronta{opacity:1}       /* .pronta la mette lo script quando la seconda foto è caricata */
+}
 
 /* ── il capo ── il fotogramma è 3:4; --bx e --by dicono dove sta il centro del capo, --bw e --bh quanto è largo
    e alto (numeri letti dalla foto): così ogni capo riempie lo stesso spazio, tutto intero, e resta tra il nome e il prezzo senza toccarli */
@@ -35,6 +190,9 @@ html{background:var(--nero);color-scheme:dark}
 .tt.is-piena::before{opacity:0}
 .tt a,.tt button{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tt-m{justify-self:start}
+.tt .tt-m{gap:.8rem}
+.tt-m::before{content:'';flex:none;width:21px;height:7px;border:solid currentColor;border-width:1px 0;transition:height .4s var(--e)}
+@media(hover:hover){.tt-m:hover::before{height:4px}}
 .tt-c{justify-self:end}
 .tt .tt-logo{justify-self:center;font-size:clamp(1.3rem,2.1vw,1.8rem);font-weight:500;line-height:1.15;letter-spacing:.16em;margin-right:-.16em;white-space:nowrap}
 .tt-m span,.tt-c span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:.12em;transition:background-size .5s var(--e)}
@@ -53,8 +211,11 @@ html{background:var(--nero);color-scheme:dark}
 
 /* ── la fascia che chiude la pagina ── */
 .fascia{padding:clamp(4.5rem,13vh,8rem) var(--m);background:var(--tiffany);color:var(--su-tiffany);font:400 .9375rem/1.65 var(--f);text-align:center}
-.fascia h2{margin:0;font:300 clamp(1.6rem,2.78vw,2.5rem)/1.2 var(--f);letter-spacing:.003em;text-transform:uppercase;text-wrap:balance;color:inherit}
-.fascia p{max-width:36rem;margin:1.1rem auto 0;color:inherit;text-wrap:balance}
+.fascia h2{margin:0;color:inherit;font:300 var(--t2)/1.1 var(--f);letter-spacing:-.004em;text-transform:uppercase;text-wrap:balance}
+.fascia h2 em{font-family:var(--ft);font-size:1.045em;font-style:normal;font-weight:400}
+.fascia p{max-width:34rem;margin:1.2rem auto 0;color:inherit;font:400 var(--tx)/1.62 var(--fs);text-wrap:balance}
+.fascia .occhiello{margin:0 auto .75rem;color:inherit;font:400 var(--et)/1.45 var(--f)}
+.fascia .vai{color:inherit}
 .fascia .barra{width:min(100%,22rem);margin:2rem auto 0;background:var(--nero);color:var(--bianco)}
 @media(hover:hover){.fascia .barra:hover{background:var(--bianco);color:var(--nero)}}
 
@@ -64,7 +225,7 @@ html{background:var(--nero);color-scheme:dark}
 .pie-in>div:first-child{grid-column:1/-1}
 .pie p{margin:0}
 .pie .pie-logo{display:inline-block;margin-bottom:.8rem;color:var(--bianco);font-size:1.5rem;font-weight:500;line-height:1.15;letter-spacing:.16em;text-decoration:none}
-.pie h3{margin:0 0 .5rem;color:var(--bianco);font:inherit;letter-spacing:0;text-transform:none}
+.pie h2{margin:0 0 .5rem;color:var(--bianco);font:inherit;letter-spacing:0;text-transform:none}
 .pie a{display:block;width:fit-content;padding:.16rem 0;color:inherit;text-decoration:none;transition:color .3s}
 .pie a:hover{color:var(--bianco)}
 .pie-pag{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.5rem;margin-top:clamp(2.4rem,5vw,3.6rem)}
