@@ -5,14 +5,14 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const root = path.resolve(import.meta.dirname, '..');
-const appPath = path.join(root, 'assets', 'app.js');
-const appSource = fs.readFileSync(appPath, 'utf8');
+const preferencesSource = fs.readFileSync(path.join(root, 'assets', 'preferences.js'), 'utf8');
+const appSource = preferencesSource + '\n' + fs.readFileSync(path.join(root, 'assets', 'app.js'), 'utf8');
 
 function extractLiteral(name, nextMarker) {
   const startToken = `const ${name}=`;
   const start = appSource.indexOf(startToken);
   const end = appSource.indexOf(nextMarker, start + startToken.length);
-  assert.ok(start >= 0 && end > start, `cannot extract ${name} from assets/app.js`);
+  assert.ok(start >= 0 && end > start, `cannot extract ${name} from app.js or preferences.js`);
   const literal = appSource.slice(start + startToken.length, end).trim().replace(/;$/, '');
   return vm.runInNewContext(`(${literal})`);
 }
@@ -20,7 +20,7 @@ function extractLiteral(name, nextMarker) {
 function extractFunction(name, nextName) {
   const start = appSource.indexOf(`function ${name}(`);
   const end = appSource.indexOf(`function ${nextName}(`, start + 1);
-  assert.ok(start >= 0 && end > start, `cannot extract ${name} from assets/app.js`);
+  assert.ok(start >= 0 && end > start, `cannot extract ${name} from app.js or preferences.js`);
   return appSource.slice(start, end).trim();
 }
 
@@ -71,35 +71,74 @@ test('language picker exposes exactly the supported languages in product order w
   );
 });
 
+function loadPreferences(storage, legacy = false) {
+  const changes = [];
+  const controls = { currSel: { value: '' }, langBtnLabel: {}, currBtnLabel: {}, pickerList: {} };
+  const sandbox = {
+    window: {},
+    localStorage: storage,
+    document: {
+      getElementById(id) { return controls[id] || null; },
+      querySelectorAll(selector) { return selector === '#currSel,#geoCurr' ? [controls.currSel] : []; },
+      addEventListener() {},
+      dispatchEvent(event) { changes.push(event); },
+    },
+    CustomEvent: class { constructor(type, { detail }) { this.type = type; this.detail = detail; } },
+    renderPrices() {},
+  };
+  vm.runInNewContext(preferencesSource, sandbox);
+  if (legacy) vm.runInNewContext(extractFunction('setCurr', 'toggleHomeVideoPause'), sandbox);
+  return { sandbox, controls, changes, prefs: sandbox.window.BL_PREFS };
+}
+
 test('choosing a currency leaves the selected language unchanged', () => {
   const writes = [];
-  const currencySelect = { value: '' };
-  const sandbox = {
-    CUR: { EUR: { code: 'EUR' }, USD: { code: 'USD' } },
-    curLang: 'it',
-    curCurr: 'EUR',
-    localStorage: { setItem(key, value) { writes.push([key, value]); } },
-    document: {
-      getElementById(id) {
-        return id === 'currSel' ? currencySelect : null;
-      },
-      querySelectorAll() { return [currencySelect]; },
-    },
-    hydrateCurrencySelects() {},
-    renderPrices() {},
-    updatePickerLabels() {},
-    closePicker() {},
-  };
+  const { sandbox, prefs, controls, changes } = loadPreferences({
+    getItem() { return null; },
+    setItem(key, value) { writes.push([key, value]); },
+  }, true);
+  sandbox.selectCurr('USD');
 
-  vm.runInNewContext(
-    `${extractFunction('setCurr', 'updatePickerLabels')}\n${extractFunction('selectCurr', 'selectLang')}; selectCurr('USD');`,
-    sandbox,
-  );
-
-  assert.equal(sandbox.curCurr, 'USD');
-  assert.equal(currencySelect.value, 'USD');
-  assert.equal(sandbox.curLang, 'it');
+  assert.equal(prefs.currency(), 'USD');
+  assert.equal(controls.currSel.value, 'USD');
+  assert.equal(prefs.language(), 'it');
   assert.deepEqual(writes, [['bl_curr', 'USD']], 'currency selection must never write the language preference');
+  assert.equal(changes[0].type, 'bl:preferencechange');
+});
+
+test('catalog picker shares saved preferences with other pages after reopening', () => {
+  const storage = new Map([['bl_lang', 'en'], ['bl_curr', 'USD']]);
+  const { sandbox, controls, changes, prefs } = loadPreferences({
+    getItem: key => storage.get(key),
+    setItem: (key, value) => storage.set(key, value),
+  });
+  assert.equal(controls.langBtnLabel.textContent, '🇬🇧 EN');
+  assert.equal(controls.currBtnLabel.textContent, '$ USD');
+  sandbox.selectLang('de');
+  sandbox.selectCurr('GBP');
+  assert.equal(changes.length, 2);
+  assert.equal(storage.get('bl_lang'), 'de');
+  assert.equal(storage.get('bl_curr'), 'GBP');
+  storage.set('bl_lang', 'it');
+  storage.set('bl_curr', 'EUR');
+  prefs.sync();
+  assert.equal(controls.langBtnLabel.textContent, '🇮🇹 IT');
+  assert.equal(controls.currBtnLabel.textContent, '€ EUR');
+  sandbox.window.BL_MENU_TEXT = key => key === 'picker_empty' ? 'Nessuna corrispondenza' : null;
+  sandbox.buildPickerList('xxx');
+  assert.match(controls.pickerList.innerHTML, /Nessuna corrispondenza/);
+});
+
+test('catalog picker keeps in-memory preferences when storage is disabled', () => {
+  function unavailable() { throw new Error('Storage disabled'); }
+  const { prefs, sandbox } = loadPreferences({ getItem: unavailable, setItem: unavailable });
+  sandbox.selectLang('de');
+  sandbox.selectCurr('JPY');
+  sandbox.selectLang('constructor');
+  sandbox.selectCurr('bad');
+  prefs.sync();
+  assert.equal(prefs.language(), 'de');
+  assert.equal(prefs.currency(), 'JPY');
 });
 
 test('every currency already configured in the app hydrates both currency dropdowns', () => {
@@ -119,7 +158,7 @@ test('every currency already configured in the app hydrates both currency dropdo
 
 test('the offline fallback covers every configured currency until the daily rates arrive', () => {
   const currencies = extractLiteral('CURRENCIES', 'const CUR=');
-  const fallbackRates = extractLiteral('rates', '// Elenco valute');
+  const fallbackRates = extractLiteral('rates', 'function langBase(');
   const missing = Array.from(currencies, (currency) => currency.code)
     .filter((code) => !(code in fallbackRates) || !(fallbackRates[code] > 0));
   assert.deepEqual(missing, [], `missing positive fallback rates for: ${missing.join(', ')}`);

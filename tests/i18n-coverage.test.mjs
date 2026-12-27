@@ -38,7 +38,7 @@ for (const page of pages) {
 }
 
 const dictionaries = i18n.messages;
-const appSource = fs.readFileSync(path.join(root, 'assets', 'app.js'), 'utf8');
+const appSource = ['preferences.js', 'app.js'].map(file => fs.readFileSync(path.join(root, 'assets', file), 'utf8')).join('\n');
 const extractObject = (name, nextMarker) => {
   const startToken = `const ${name}=`;
   const start = appSource.indexOf(startToken);
