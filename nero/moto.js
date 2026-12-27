@@ -71,6 +71,8 @@
       lenis.scrollTo=function(){sveglia();return vaiA.apply(lenis,arguments);};      // la rotella e chiunque chieda di muoversi svegliano il passo
       w.blLenis=lenis;
       w.Lenis=function(){return lenis;};        // chi ne chiede un altro riceve questo: due insieme si tirerebbero la pagina
+      /* Tab passa all'elemento dopo: uno scorrimento ancora in corso lo porterebbe fuori dallo schermo */
+      w.addEventListener('keydown',function(e){if(e.key==='Tab'&&lenis&&lenis.isScrolling==='smooth')lenis.scrollTo(w.scrollY||0,{immediate:true,force:true});},true);
     }catch(e){lenis=null;}
   }
   var dolce=function(t){return Math.min(1,1-Math.pow(1-t,4));};

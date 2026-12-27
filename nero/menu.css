@@ -65,14 +65,14 @@ html[dir="rtl"] .mn-list a span{background-position:100% 100%}
 /* la pagina dietro sta ferma e non si sposta, nemmeno dove la barra di scorrimento occupa posto */
 html.mn-lock{overflow:hidden;scrollbar-gutter:stable}
 
-/* la prima visita con un browser in un'altra lingua: una riga sola in fondo, che non copre niente di importante */
-.proposta{position:fixed;inset:auto 0 0;z-index:70;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 2rem;padding:.7rem var(--m) calc(.7rem + env(safe-area-inset-bottom));background:var(--nero);border-top:1px solid var(--riga);transform:translateY(101%)}
-.proposta.is-open{transform:none;transition:transform .9s var(--e)}
-.proposta p{flex:1 1 16rem;margin:0;padding:.5rem 0;color:var(--grigio)}
-.proposta button{min-height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer}
-.proposta button:not(.vai){color:var(--grigio)}
-@media(hover:hover){.proposta button:hover{color:var(--bianco)}}
+/* la prima visita con un browser in un'altra lingua: una finestra piccola, al centro */
+.proposta{position:fixed;inset:0;box-sizing:border-box;width:min(100% - 2 * var(--m),27rem);height:fit-content;max-height:calc(100% - 2rem);margin:auto;padding:2.1rem 1.75rem 1.3rem;overflow:auto;border:1px solid var(--riga);border-radius:0;background:var(--nero);color:var(--bianco);outline:none;animation:pr-su .7s var(--e)}
+.proposta::backdrop{background:rgba(0,0,0,.7);animation:pr-velo .5s ease}
+.proposta p{margin:0 0 1.8rem;color:var(--bianco);font:300 clamp(1.25rem,1.7vw,1.5rem)/1.4 var(--f);text-wrap:balance}
+.proposta .vai{margin:.9rem 0 0;padding:0;border:0;background:none;cursor:pointer}
+@keyframes pr-su{from{opacity:0;transform:translateY(14px)}}
+@keyframes pr-velo{from{opacity:0}}
 
 @media(forced-colors:active){.mn-x::before,.mn-x::after{background:ButtonText}.pick-row.is-attiva{outline:2px solid Highlight;outline-offset:-2px}}
-@media(prefers-reduced-motion:reduce){.mn-foglio,.mn-velo,.mn-list a,.mn-x::before,.mn-x::after,.proposta,.pick-chev{transition:none!important}.mn-list a{opacity:1!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.mn-foglio,.mn-velo,.mn-list a,.mn-x::before,.mn-x::after,.pick-chev{transition:none!important}.proposta,.proposta::backdrop{animation:none!important}.mn-list a{opacity:1!important;transform:none!important}}
 @media print{.mn,.proposta{display:none!important}}

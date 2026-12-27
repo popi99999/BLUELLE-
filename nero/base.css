@@ -230,6 +230,7 @@ main>.griglia:first-child{padding-top:calc(var(--nav) + env(safe-area-inset-top)
 .pie a:hover{color:var(--bianco)}
 .pie-pag{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.5rem;margin-top:clamp(2.4rem,5vw,3.6rem)}
 .pie-pag img{display:block;width:auto;height:.95rem;filter:brightness(0) invert(1);opacity:.66}
+@media(max-width:699px){.pie-pag>span:first-child{flex:1 0 100%}}      /* le parole sopra, i marchi sotto: due righe piene */
 .pie-fin{margin-top:1.4rem!important;color:var(--tenue);font-size:.8125rem}
 .pie-fin a{display:inline;padding:0;color:inherit}
 @media(min-width:560px){.pie-in{grid-template-columns:repeat(3,1fr)}}

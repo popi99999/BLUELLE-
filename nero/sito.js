@@ -365,8 +365,8 @@
     w.addEventListener('pagehide',function(){chiudi();});
   }
 
-  /* ══ LA PRIMA VISITA con un browser in un'altra lingua ══ una riga in basso, con la lingua e la valuta di chi legge.
-     Non copre la pagina, non chiede la posizione a nessuno: guarda le lingue del browser e il fuso orario, che restano qui. */
+  /* ══ LA PRIMA VISITA con un browser in un'altra lingua ══ una finestra piccola, una volta sola, con la lingua e la valuta di chi legge.
+     Non chiede la posizione a nessuno: guarda le lingue del browser e il fuso orario, che restano qui. */
   var FUSI={USD:'New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Boise|Indiana|Kentucky|North_Dakota|Honolulu|Puerto_Rico',
     CAD:'Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal|Moncton',GBP:'London|Belfast|Jersey|Guernsey|Isle_of_Man',
     CHF:'Zurich|Vaduz',JPY:'Tokyo',CNY:'Shanghai|Urumqi',AUD:'Australia',NZD:'Auckland',SEK:'Stockholm',NOK:'Oslo',DKK:'Copenhagen',
@@ -392,32 +392,44 @@
     for(v in FUSI)if(new RegExp('(^|/)('+FUSI[v]+')(/|$)').test(z))return v;
     return 'EUR';
   }
+  function ferma(si){
+    var x=w.Moto&&w.Moto.lenis;
+    if(x&&!si)x.start();
+    root.classList.toggle('is-locked',si);
+    if(x&&si)x.stop();
+  }
   function via(){
-    if(!proposta)return;
-    proposta.remove();proposta=null;
-    root.style.removeProperty('--sotto');
+    var p=proposta;if(!p)return;
+    proposta=null;if(p.open)p.close();
+    p.remove();ferma(false);
   }
   function risposto(){salva('bl_region_set','1');via();}
   function proponi(){
     if(legge('bl_region_set')||legge('bl_lang')||legge('bl_curr'))return;
+    if(/bot\b|crawl|spider|inspection|lighthouse/i.test(w.navigator.userAgent))return;      // i motori di ricerca leggono la pagina, non rispondono
     if(!salva('bl_prova','1'))return;                                     // memoria bloccata: la domanda tornerebbe a ogni pagina
     try{w.localStorage.removeItem('bl_prova');}catch(e){}
     var l=delBrowser(),v=delFuso();
     if(l==='it')return;
     dizionario(l).then(function mostra(o){
-      var frase=voce(v==='EUR'?'picker_proposta':'picker_proposta_valuta',o),si=voce('picker_proposta_si',o),no=voce('picker_proposta_no',o),p,misuraRiga;
+      var frase=voce(v==='EUR'?'picker_proposta':'picker_proposta_valuta',o),si=voce('picker_proposta_si',o),no=voce('picker_proposta_no',o),p,fuori=false;
       if(!frase||!si||!no||proposta||legge('bl_region_set'))return;
-      if(/\b(intro-on|mn-lock|is-locked)\b/.test(root.className)){w.setTimeout(function(){mostra(o);},1000);return;}      // prima finisce quello che c'è sopra
-      proposta=crea('div',{'class':'proposta',role:'region','aria-label':solo(voce('picker_language_aria',o)||si),lang:l,dir:l==='ar'?'rtl':'ltr'},[
-        p=crea('p',{role:'status'}),crea('button',{type:'button','class':'vai'},solo(si)),crea('button',{type:'button'},solo(no))]);
-      proposta.children[1].addEventListener('click',function(){risposto();setLingua(l);if(v!=='EUR')setValuta(v);});
-      proposta.children[2].addEventListener('click',risposto);
-      var main=d.querySelector('main');
-      d.body.insertBefore(proposta,main&&main.parentNode===d.body?main:null);
-      p.textContent=riempi(solo(frase),{valuta:v});
-      misuraRiga=function(){if(proposta)root.style.setProperty('--sotto',proposta.offsetHeight+'px');};      // chi sta in fondo allo schermo si alza di tanto
-      misuraRiga();w.addEventListener('resize',misuraRiga);
-      proposta.classList.add('is-open');
+      if(/\b(intro-on|mn-lock|is-locked)\b/.test(root.className)){w.setTimeout(function(){mostra(o);},600);return;}      // prima finisce quello che c'è sopra
+      p=crea('dialog',{'class':'proposta','aria-labelledby':'proposta-dice',tabindex:'-1',autofocus:true,'data-lenis-prevent':'',lang:l,dir:l==='ar'?'rtl':'ltr'},[
+        crea('p',{id:'proposta-dice'},riempi(solo(frase),{valuta:v})),
+        crea('button',{type:'button','class':'barra'},[crea('span',{},solo(si)),crea('span',{'class':'n'},L[l][1]+(v==='EUR'?'':' · '+v))]),
+        crea('button',{type:'button','class':'vai'},solo(no))]);
+      if(typeof p.showModal!=='function')return;                          // un browser che non sa fare le finestre: la lingua si sceglie dal menu
+      proposta=p;
+      p.children[1].addEventListener('click',function(){risposto();setLingua(l);if(v!=='EUR')setValuta(v);});
+      p.children[2].addEventListener('click',risposto);
+      p.addEventListener('pointerdown',function(e){fuori=e.target===p;});
+      p.addEventListener('click',function(e){                             // un tocco fuori dalla finestra vale «no, grazie»
+        var r=p.getBoundingClientRect();
+        if(fuori&&e.target===p&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))risposto();
+      });
+      p.addEventListener('close',function(){if(proposta===p)risposto();});      // Esc
+      d.body.appendChild(p);p.showModal();p.focus({preventScroll:true});ferma(true);
     },function(){});
   }
 
@@ -428,7 +440,7 @@
     if(!eLingua(l))l='it';
     if(l==='it'&&valuta==='EUR'){
       root.classList.remove('attesa','attesa-eur');pronto=true;avvisa();      // le etichette di lingua e valuta sono già scritte nella pagina
-      if(d.readyState==='complete')w.setTimeout(proponi,2500);else w.addEventListener('load',function(){w.setTimeout(proponi,2500);},{once:true});
+      if(d.readyState==='complete')w.setTimeout(proponi,900);else w.addEventListener('load',function(){w.setTimeout(proponi,900);},{once:true});
       return;
     }
     voluta=l;
