@@ -38,9 +38,11 @@
     compra.style.position='static';                             // il suo posto vero, anche se adesso è attaccato al fondo dello schermo
     var b=dove(compra),st=dove(scheda).top;
     if(ATTIVO){
+      if(desk)ident.style.transform='none';
+      M.stringi(nome,capo,FD.sil);
       if(!desk){                                                // il nome può prendere più righe che in italiano: il capo gli lascia il posto
-        var n=Math.round(nome.offsetHeight/parseFloat(w.getComputedStyle(nome).lineHeight)),c=w.getComputedStyle(capo).getPropertyValue('--l').trim();
-        if(n&&String(n)!==c&&Math.max(n,+c)>2)capo.style.setProperty('--l',n);
+        var n=M.righe(ident),c=w.getComputedStyle(capo).getPropertyValue('--l').trim();
+        if(n>0&&String(n)!==c&&Math.max(n,+c)>2)capo.style.setProperty('--l',n);
       }
       L=stage.offsetHeight||vh;
       filmTop=dove(film).top+sy;schedaTop=st+sy;fine=(schedaTop-filmTop)/L;
@@ -236,22 +238,10 @@
     $('.pc-foto',a).appendChild(i);i.src=a.getAttribute('data-b');
   },{once:true});});
 
-  /* nei titoli le parole con il trattino (T-Shirt) restano intere: in italiano è già scritto nella pagina, qui per le altre lingue */
-  function intere(el){
-    [].slice.call(el.childNodes).forEach(function(x){
-      if(x.nodeType!==3||!/\S-\S/.test(x.data))return;
-      var f=d.createDocumentFragment();
-      x.data.split(/(\S+-\S+)/).forEach(function(p,i){
-        if(i%2){var s=d.createElement('span');s.className='ni';s.textContent=p;f.appendChild(s);}else if(p)f.appendChild(d.createTextNode(p));
-      });
-      el.replaceChild(f,x);
-    });
-  }
   /* le parole che non stanno scritte nella pagina: i numeri delle foto, i testi delle immagini, il titolo della finestra */
   if(S&&S.quando)S.quando(function(){
     var h=$('#bx-name'),chi=h.firstChild.textContent.trim()+' '+$('em',h).textContent.trim(),n=function(i){return S.t('pz_foto_n','Foto {n}',{n:i+1});};
     d.title=chi+' · Bluèlle';
-    [$('em',nome),$('em',h)].forEach(intere);
     $('.fl-a img',film).alt=chi;
     mini.forEach(function(b,i){b.setAttribute('aria-label',n(i));});
     foto.concat(LI).forEach(function(li,j){$('img',li).alt=chi+', '+n(j%foto.length);});

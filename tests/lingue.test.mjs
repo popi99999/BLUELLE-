@@ -63,6 +63,16 @@ test('ogni voce usata nelle pagine c’è, e l’italiano della pagina è quello
   assert.ok(usate.size > 400);
 });
 
+/* Il titolo entra diviso in lettere, in una copia. Se la traduzione finisce nella copia, a fine entrata torna l'italiano:
+   quindi parte solo a testi pronti, e prima di riscrivere i testi i titoli tornano ai loro nodi veri. */
+test('un titolo che sta entrando non torna in italiano', () => {
+  const moto = leggi('nero/moto.js');
+  assert.match(MOTORE, /function ricorda\(\)\{\s*if\(w\.Moto&&w\.Moto\.interi\)w\.Moto\.interi\(\);/);
+  assert.match(moto, /if\(pronte&&tradotti\)titoli\.observe\(el\)/);
+  assert.match(moto, /function parti\(\)\{tradotti=true;/);
+  assert.match(moto, /[{,]interi:interi,/);
+});
+
 test('solo l’arabo si legge da destra', () => {
   assert.match(MOTORE, /if\(lingua==='ar'\)root\.dir='rtl';else root\.removeAttribute\('dir'\)/);
   assert.match(leggi('nero/prima.js'), /if\(l==='ar'\)r\.dir='rtl'/);

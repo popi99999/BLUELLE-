@@ -54,12 +54,18 @@
     }
     return o;
   }
+  /* nei titoli le parole con il trattino (T-Shirt, pouvons-nous) restano intere. Le lunghe (ni-l) accanto a un capo possono andare
+     a capo sul trattino; oltre 16 lettere sempre, altrimenti su un telefono stretto uscirebbero dallo schermo */
+  function parole(su,p,titolo){
+    if(!titolo){su.appendChild(d.createTextNode(p));return;}
+    p.split(/(\S+-\S+)/).forEach(function(x,i){if(x)su.appendChild(i%2&&x.length<17?crea('span',{'class':x.length>13?'ni ni-l':'ni'},x):d.createTextNode(x));});
+  }
   function scrivi(el,testo){
-    var o=nodi(el),n={},f=d.createDocumentFragment(),pila=[f];
+    var o=nodi(el),n={},f=d.createDocumentFragment(),pila=[f],titolo=/\S-\S/.test(testo)&&!!el.closest('.t1,.t2,.t3');
     String(testo).split(PEZZI).forEach(function(p,i){
       var su=pila[pila.length-1],t,x;
       if(!p)return;
-      if(i%2===0){su.appendChild(d.createTextNode(p));return;}
+      if(i%2===0){parole(su,p,titolo);return;}
       t=/\w+/.exec(p)[0].toLowerCase();
       if(p.charAt(1)==='/'){if(pila.length>1&&su.nodeName.toLowerCase()===t)pila.pop();return;}
       n[t]=(n[t]||0)+1;
@@ -99,6 +105,7 @@
      tornando all'italiano si riscrive quello, negli stessi nodi */
   var ATT=[['data-i-aria','aria-label'],['data-i-alt','alt'],['data-i-placeholder','placeholder'],['data-i-title','title'],['data-i-content','content'],['data-i-wa','data-wa']];
   function ricorda(){
+    if(w.Moto&&w.Moto.interi)w.Moto.interi();                             // un titolo diviso in lettere torna intero: si scrive nei nodi veri
     tutti('[data-i]').forEach(function(el){
       var o=TESTI.get(el),k=el.getAttribute('data-i');
       if(o&&(lingua!=='it'||o.k===k))return;

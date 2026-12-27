@@ -68,6 +68,7 @@ button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
 ::selection{background:var(--tiffany);color:var(--su-tiffany)}
 [hidden]{display:none!important}
 .ni{white-space:nowrap}      /* non si spezza: T-Shirt, V-Neck, una cifra con la sua unità */
+@media(min-width:900px) and (min-aspect-ratio:1/1),(min-width:740px) and (max-height:500px){:is(.fl-id,.vz-id) .ni-l{white-space:normal}}      /* accanto al capo una parola lunga va a capo sul trattino, prima di toccarlo */
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .salta{position:fixed;left:var(--m);top:.6rem;z-index:2000;padding:.8rem 1.1rem;background:var(--bianco);color:var(--nero);text-decoration:none;transform:translateY(-200%)}
 .salta:focus{transform:none}

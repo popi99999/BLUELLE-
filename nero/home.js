@@ -47,9 +47,10 @@
   }
   /* nelle altre lingue un nome può prendere una riga in più o in meno: il capo si regola come nella sua scheda */
   function righe(){
+    P.forEach(function(o){M.stringi(o.nome,o.capo);});
     P.map(function(o){
-      return [Math.round(o.nome.offsetHeight/parseFloat(w.getComputedStyle(o.nome).lineHeight)),w.getComputedStyle(o.capo).getPropertyValue('--l').trim()];
-    }).forEach(function(r,i){if(r[0]&&String(r[0])!==r[1]&&Math.max(r[0],+r[1])>2)P[i].capo.style.setProperty('--l',r[0]);});
+      return [M.righe(o.nome.parentNode),w.getComputedStyle(o.capo).getPropertyValue('--l').trim()];
+    }).forEach(function(r,i){if(r[0]>0&&String(r[0])!==r[1]&&Math.max(r[0],+r[1])>2)P[i].capo.style.setProperty('--l',r[0]);});
   }
   /* finestra ridimensionata o telefono girato: si resta sullo stesso capo */
   function misura(){

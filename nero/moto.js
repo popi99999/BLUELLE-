@@ -12,6 +12,7 @@
      Moto.rimisura()     chiede di rifare le misure
      Moto.comparse(el)   guarda le comparse e i titoli dentro el (pezzi aggiunti da uno script)
      Moto.vai(y, fatto)  porta la pagina all'altezza y, con lo stesso scorrimento
+     Moto.interi()       i titoli che stanno entrando tornano subito testo normale (lo chiede sito.js prima di riscriverli)
      Moto.testata(o)     accende la testata (nella scheda e in collezione; altrove parte da sola)
      Moto.calmo          true se si è chiesto meno movimento */
 (function(){
@@ -121,7 +122,10 @@
   function lettere(p){return p.match(/[^\u0300-\u036f][\u0300-\u036f]*/g)||[p];}
   function parole(s){                           // [testo, da, a]
     var L=[],re=/\S+/g,m;
-    while((m=re.exec(s)))L.push([m[0],m.index,m.index+m[0].length]);
+    while((m=re.exec(s))){
+      var da=m.index;                            // una parola lunga può andare a capo sul trattino (.ni-l): divisa in lettere fa lo stesso
+      (m[0].length>13&&m[0].match(/[^-]+-*|-+/g)||[m[0]]).forEach(function(x){L.push([x,da,da+=x.length]);});
+    }
     if(!SENZA_SPAZI.test(s)||!w.Intl||!Intl.Segmenter)return L;
     var R=[],seg=new Intl.Segmenter(root.lang||'ja',{granularity:'word'});      // giapponese e cinese: si va a capo tra le parole
     L.forEach(function(p){
@@ -199,7 +203,10 @@
     el.classList.add('is-in');
     if(n)el._fine=w.setTimeout(function(){ricomponi(el);},Math.round(n*26+120+1100+90));
   }
-  var pronte=false,titoli=null;
+  /* prima che sito.js riscriva i testi: un titolo che sta entrando torna ai suoi nodi veri, intero e già al suo posto.
+     Se no la traduzione finirebbe nella copia divisa in lettere, e alla fine dell'entrata tornerebbe il testo di prima */
+  function interi(){$$('.split').forEach(function(el){el.classList.add('is-in');ricomponi(el);});}
+  var pronte=false,tradotti=false,titoli=null;
   if(occhio)titoli=new IntersectionObserver(function(L){
     L.forEach(function(v){
       if(!v.isIntersecting&&v.boundingClientRect.bottom>0)return;
@@ -219,10 +226,10 @@
     }
     suDi('[data-split]:not(.is-in)',dove).forEach(function(el){
       if(!titoli)el.classList.add('is-in');
-      else if(pronte)titoli.observe(el);
+      else if(pronte&&tradotti)titoli.observe(el);
     });
   }
-  /* i titoli partono quando c'è il loro carattere (se tarda, dopo un secondo con quello che c'è) */
+  /* i titoli partono quando c'è il loro carattere (se tarda, dopo un secondo con quello che c'è) e i testi sono quelli giusti (parti, in fondo) */
   function scrivi(){if(pronte)return;pronte=true;comparse(d);}
   if(titoli&&d.fonts&&d.fonts.load&&d.querySelector('[data-split]')){
     if(arrivo)scrivi();
@@ -354,12 +361,45 @@
     });
   });
 
-  w.Moto={passo:passo,misura:misura,sveglia:sveglia,rimisura:rimisura,comparse:comparse,vai:vai,testata:testata,calmo:calmo,mouse:mouse,lenis:lenis};
-  /* si parte quando i testi giusti sono in pagina. Se poi cambia la lingua, un titolo già entrato è testo normale
-     e lo riscrive sito.js; uno che stava entrando resta scritto intero, senza ripetere l'entrata */
-  function parti(){
-    $$('.split').forEach(function(el){if(el._intero&&!el.querySelector('.c')){el._intero=null;el.classList.add('is-in');ricomponi(el);}});
-    comparse(d);rimisura();
+  /* quante righe prende il nome di un capo sul telefono. Taglia e stato ne hanno una ciascuno: se in una lingua ne prendono
+     di più contano anche quelle, più basse (0,7). Il capo sale e si stringe di conseguenza (--l in pezzo.css e home.css) */
+  function righe(blocco){
+    var n=-1.4;
+    $$('.t1,.nota',blocco).forEach(function(el,i){n+=Math.round(el.offsetHeight/parseFloat(w.getComputedStyle(el).lineHeight))*(i?.7:1);});
+    return Math.round(n*10)/10;
   }
+
+  /* da computer il nome sta accanto al capo. Se in un'altra lingua una parola è così lunga da arrivargli addosso, il nome si stringe
+     quanto basta. sil: la sagoma del capo, riga per riga [da, a] in centesimi; senza, vale la sua casella (--bx --bw --by --bh) */
+  var sotto=w.matchMedia('(max-width:739px),(max-width:899px) and (min-height:501px),(max-aspect-ratio:1/1)');
+  function stringi(nome,capo,sil){
+    if(nome.style.fontSize)nome.style.fontSize='';
+    if(sotto.matches)return;                                  // sul telefono il nome sta sotto il capo
+    var q=capo.getBoundingClientRect(),v=function(k){return parseFloat(capo.style.getPropertyValue(k));},rtl=root.dir==='rtl',S=sil,i,k;
+    if(!S||!S.length){
+      var a=(v('--bx')-v('--bw')/2)*100,b=(v('--bx')+v('--bw')/2)*100,su=v('--by')-v('--bh')/2,giu=v('--by')+v('--bh')/2;
+      for(S=[],i=0;i<40;i++)S.push(i/40>=su&&i/40<=giu?[a,b]:0);
+    }
+    for(k=0;k<3;k++){
+      /* le righe del nome: mentre entra valgono i riquadri delle parole, poi il testo. In altezza conta il corpo, uguale nei due casi */
+      var o=nome.getBoundingClientRect(),corpo=parseFloat(w.getComputedStyle(nome).fontSize),r=d.createRange(),Q=$$('.w',nome).map(function(e){return e.getBoundingClientRect();}),f=1;
+      if(!Q.length)testiDi(nome).forEach(function(t){r.selectNodeContents(t);Q=Q.concat([].slice.call(r.getClientRects()));});
+      Q.forEach(function(p){
+        if(p.width<3)return;
+        S.forEach(function(s,j){
+          var y=q.top+(j+.5)/S.length*q.height;
+          if(!s||Math.abs(y-(p.top+p.bottom)/2)>corpo*.54)return;
+          var posto=rtl?o.right-q.left-s[1]/100*q.width:q.left+s[0]/100*q.width-o.left,largo=rtl?o.right-p.left:p.right-o.left;
+          if(largo>posto-4)f=Math.min(f,(posto-10)/largo);
+        });
+      });
+      if(!(f<1))return;
+      nome.style.fontSize=(corpo*Math.max(f,.6)).toFixed(2)+'px';
+    }
+  }
+
+  w.Moto={righe:righe,stringi:stringi,passo:passo,misura:misura,sveglia:sveglia,rimisura:rimisura,comparse:comparse,interi:interi,vai:vai,testata:testata,calmo:calmo,mouse:mouse,lenis:lenis};
+  /* si parte quando i testi giusti sono in pagina, e si torna qui ogni volta che cambiano: un titolo già entrato non ripete l'entrata */
+  function parti(){tradotti=true;comparse(d);rimisura();}
   if(w.Sito&&w.Sito.quando)w.Sito.quando(parti);else parti();
 })();
